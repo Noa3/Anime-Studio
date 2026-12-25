@@ -1,0 +1,112 @@
+---
+name: anime-studio
+description: Use when making or improving anime. Local kit and craft.
+version: 3.0.0
+author: Noa3
+license: MIT
+platforms: [linux, windows]
+metadata:
+  hermes:
+    tags: [anime, video, comfyui, anisora, wan, qwen-image-edit, hyperframes, voicevox, ace-step, storyboard]
+    homepage: https://github.com/Noa3/Anime-Studio
+    related_skills: [blender-workshop, vtuber-avatar-production, p5js, manim-video, songwriting-and-ai-music]
+---
+
+# Anime Studio
+
+From an idea to a finished anime clip with pictures, motion, game graphics, Japanese voices, music and cut, on local models, with one command: `ROOT/anime`. And the craft behind it: timing, light, acting,
+sound, and how to repair an anime that does not work yet.
+
+**Read [this machine](references/this-machine.md) first**: it names ROOT, the cards and local rules, which go before the rules here. If the file is missing, the studio is not installed:
+[setup](references/setup.md). The craft pages help without it.
+
+On Windows the command is `ROOT/anime.cmd` in PowerShell and cmd, and `ROOT/anime` in Git Bash. Write paths with forward slashes.
+
+## When to Use
+
+- Anime sequence, opening, trailer, music video or gag clip with drawn characters, about 5 to 90 seconds.
+- An anime looks wrong, stiff, cheap or "like AI": [improve](references/improve.md), symptom by symptom.
+- Questions about storyboard, timing, compositing, lip flaps, hits, subtitles, flashes: [craft](references/craft.md), with sources.
+- A list of "AI anime" repositories should be judged: [tool catalogue](references/tool-catalogue.md), most of it is not needed.
+- Not for exact 3D acting of a rigged avatar.
+
+## The kit
+
+| Job | Tool | Command |
+|---|---|---|
+| New figure, background | Z-Image Turbo, 9 steps | `key` (kind still) |
+| Same figure in every scene | Qwen-Image-Edit 2511 + Lightning, 4 steps | `key` (kind edit) |
+| Motion | AniSora V3.2 (Wan 2.2 trained on anime), 8 steps, 1280x720 | `move` |
+| 16 to 24 fps, 720p to 1080p | RIFE 4.26, Real-ESRGAN animevideov3 | `finish` |
+| Titles, HUD, lettering | HyperFrames (canvas to PNG with alpha) | `gfx` |
+| Voices | VOICEVOX (acted Japanese styles, credit line per voice) | `voices` |
+| Music | ACE-Step 1.5 XL turbo | `musicgen`, `sound` |
+| Effects, mix, cut | own code in ROOT/tools/studio | `sound`, `cut` |
+| Shots from Blender, Manim, p5.js, own songs | ffmpeg | `clip`, `song` |
+
+`ROOT/anime help` lists all commands, `ROOT/anime PROJECT COMMAND help` explains one.
+
+## A project is only plans
+
+`ROOT/anime new NAME` copies a working 6 s miniature film. Rewrite its files, the tools stay untouched:
+
+| File | Holds |
+|---|---|
+| `PRODUCTION.md` | story, cast with sides and must-nots, colours, licence rules |
+| `timeline.json` | tempo, shots in beats, named hits, lines with window, text and subtitles. The only source for times |
+| `shots.py` | look of the figures, key picture prompts, motion prompts |
+| `effects.py` | held drawings (on twos, threes), flashes, shakes, impact frames, light, camera pushes, slashes, per local frame |
+| `gfx/gfx.json`, `gfx/<id>.js` | titles, HUD, overlays |
+| `acting.py` | voice per role, acting notes per line |
+| `score.py` | music prompts, chosen clips, plan in beats, synthesised hits and effects |
+
+`ROOT/anime new EPISODE2 from=EPISODE1` takes over the plans, graphics and the pictures in `ref/` of an own film. Put the picked figures of the first one into `ref/` before.
+
+## Procedure
+
+1. **Idea.** One sentence for the feeling, one picture the viewer remembers. Ask the user only about what changes the film: figures, language, length, publication.
+2. **Beat grid.** Tempo with whole frames per beat (24 fps: 120, 144, 160, 180 BPM). Big hits on bar lines (every 4 beats). `anime NAME info` prints the list.
+   Write the event and the reads of every shot, then its length ([storyboard](references/craft.md#2-storyboard)).
+3. **Contract.** Fill `PRODUCTION.md`. Graphics and sound need no pictures and can go to subagents in parallel. Split the sound (voices, music, effects and mix).
+4. **Figures first.** `key only=girl seeds=1,2,3,4`, look at the sheet, `pick girl=2`. A figure that exists already: put its picture into `ref/` and name it in `REF`.
+5. **Key pictures.** `key only=s01,s02 seeds=1,2,3`, look, `pick s01=3 s02=1`. Rules: [pictures and motion](references/pictures-and-motion.md).
+6. **Motion test** with one calm, one fast and one hero shot before the whole list: `move only=... tag=t1`, `watch raw t1`.
+7. **All shots** in one background run: `move tag=v1`. Meanwhile cut over the still key pictures: `cut out/rough.mp4` prints STILL ONLY for each missing shot.
+8. **Finish**: `finish v1`, repeats of weak shots with another tag: `move only=s08 tag=v2 seed=2`, `finish v2 s08`.
+9. **Graphics** ([HyperFrames](references/game-graphics-hyperframes.md)) and **sound** ([voices, music, mix](references/voice-music-sound.md)).
+10. **Timing and light in the cut**, not in the model: `HOLD` puts drawings on twos, `grade` ties figure and background together, then impact frame, flash, shake, light ring, push, slash.
+    All in `effects.py`, reasons in [craft](references/craft.md#3-timing-of-the-drawings).
+11. **Watch it.** `cut out/film.mp4`, `watch out/film.mp4`, look at every sheet and at single frames of faces and hands (`cut x stills=DIR@120,300`), `measure out/film.mp4`. Redo what is weak, in the order of [improve](references/improve.md).
+12. **Deliver** the MP4 and a picture overview in the reply, credit lines in `out/CREDITS.txt`, and say what was only measured and not heard.
+
+GPU commands (`key`, `move`, `musicgen`, `finish`) run for minutes to hours: start them in the background with a notification and work on something else. The log is
+`ROOT/work/NAME/jobs_*.log` and ends with `ALL DONE n of n`.
+
+## Pitfalls
+
+- The full 30-step edit is not better than the 4-step one: it lost a hand and took 13 times as long. Spend the time on seeds.
+- Similes become objects. "A blade as thick as a house" drew a house. Describe size by what it covers in the picture.
+- A full-figure reference in an extreme close-up makes the model paste the whole figure into the face. Give it a crop and ask to redraw it.
+- Text in generated pictures is garbage. All writing comes from `gfx`.
+- A HUD bar centred at the top covers every face, because heads sit in the upper fifth of battle shots. Small, into a corner. Look at each overlay over the real picture:
+  `gfx look s03`.
+- Sliding halves, shakes and pushes need reserve around the picture. Mirrored borders duplicated horns and moon; the functions in `cutfx.py` scale up first.
+- Burnt-in subtitles collide with lettering: give those lines a corner in `SUBPOS`, and deliver a clean version with switchable subtitles as well.
+- The video model turns stylised eyes back into normal ones. Say "eyes stay closed all the time" and plan a second seed.
+- It also writes tiny fake subtitles at the lower edge. Push in with the upper edge fixed (`push(im, 1.06, 960, 0)`).
+- Use the best part of a shot, not its start: `SPAN` maps raw frames to film frames, so that a snap or explosion lands on its beat.
+- `HOLD` on a shot in which the model moves the camera makes the background stutter. Static camera in the prompt, movement in `extra`.
+- `para` from the side of the light turns moon and lamps grey. Shade the opposite side.
+- White flash plus inverting impact frames on several hits in a row is over the limit for photosensitive viewers. `flash out/film.mp4` counts them.
+- Interpolating the finished film to 48 or 60 fps destroys its timing. Repeat frames if somebody insists on the number.
+- Never edit a shell script that is running or waiting: bash reads on at the old position. Stop it, change it, start it again.
+- Two processes on one card: the second ran out of memory. The commands hold a lock per card; do not start `studio.py` or `upscale.py` around them.
+- Check the licence of the WEIGHTS, not of the repository. HunyuanVideo (therefore FramePack too) gives no rights in the EU, the UK and South Korea, MiniMax H3 also none in the USA.
+- No voice of a real person, no imitation of an existing game, song or character.
+
+## Verification
+
+- `cut` prints no line `STILL ONLY`, `GRAPHICS n of m` or `NO SOUND`; `gfx` prints no `PROBLEM`; `measure` ends with `PROBLEMS: 0` or every problem is explained to the user.
+- Every shot looked at over time; the identity list of `PRODUCTION.md` checked on large crops (sides, ornaments, must-nots).
+- Planned stops and silences proven with `look beats`, not assumed.
+- Sources and credit lines listed: [licences](references/licences.md).

@@ -1,0 +1,67 @@
+# Make an existing anime better
+
+For a finished or half-finished film, own or generated elsewhere. Watch first, then repair the biggest fault, not the easiest one.
+
+## Order
+
+1. **Story and reads.** Watch the contact sheet without sound. Can somebody tell what happens? If not, no better model helps: cut, reorder, add a reaction shot.
+2. **Who is it?** Same face, hair, sides and clothes in all shots. A figure that changes ruins more than bad motion.
+3. **Timing.** Lengths, holds, pauses. Costs nothing, `timeline.json` and `effects.py`.
+4. **Light and colour** per scene, `grade`.
+5. **Sound**: understandable lines, room tone, small sounds, silence before the peak.
+6. **Single shots** again with new seeds, only those that still disturb.
+7. **Sharpness** last. An upscaler makes a wrong hand sharper.
+
+`watch FILM.mp4` for the sheets, `measure FILM.mp4` for numbers, `flash FILM.mp4` for flashes. For a film from elsewhere: `new NAME`, then `clip SHOT FILE at=SECONDS` for each shot.
+
+## Symptoms
+
+| What disturbs | Usual cause | Remedy |
+|---|---|---|
+| "Looks like AI", swims, too smooth | new picture in every frame, even spacing | `HOLD` 2 or 3 on shots with a static camera; ones only for fast parts; [timing](craft.md#3-timing-of-the-drawings) |
+| Everything moves a little, nothing matters | no event, motion prompt lists five things | one movement of the figure and one of the camera per shot; the rest stands |
+| Figure changes from shot to shot | description written anew each time | one fixed paragraph per figure, word for word in every prompt, and the same picture as image 1 |
+| Second copy of the figure, extra animal | it is already in the key picture | count people in the key picture before `move`; redraw instead of repairing |
+| Fingers melt | few-step sampling, small hands | hide or crop the hand; key picture with a clear hand; for a hero shot Wan 2.2 without speed LoRA, 20 steps. See "Hands" |
+| Object turns round or changes into another | unclear in the key picture | repair the key picture; a new seed alone did not help |
+| Figure leaves the picture | not forbidden | say where it stays **and** change the seed |
+| Picture burns out to white | light, fire and magic grow | "constant brightness, no flash, no blown highlights" in the motion prompt |
+| Colours jump between shots | every shot graded alone | one `grade` recipe per scene; compare frames side by side |
+| Figure looks pasted in | brightness or colour of figure and background do not fit | name the light in the prompt for both; `para` over both; `diffusion` 0.2 to 0.35 |
+| Figure disappears in the background | same brightness | check in black and white; darken or blur the background |
+| Plastic skin, airbrush | illustration look instead of TV frame | "flat two-tone cel shading, hard shadow edge, thin dark lines"; no "masterpiece", no "highly detailed" |
+| Blow without force | no anticipation, no freeze, flash too early | 3 to 6 frames of gathering, contact, freeze of 2 to 4 frames, shake, silence before it |
+| Tiring | flash and shake on everything, all shots short | halve the effects; one long shot after the peak; `flash` |
+| Mouth is wrong | realistic lip sync on three lines of a mouth | [acting](craft.md#4-acting): avoid, simplify, then InfiniteTalk |
+| Seems to stop | complete still without a reason | blink, hair, dust, slow push. A freeze is fine if something led to it |
+| Bands in the sky | 8 bit, dark, flat | `grain(im, f, 4)` last |
+| Jerks at 48 or 60 fps | interpolation over held drawings | go back to 24 |
+| Words nobody understands | music in the same range | `measure`: clearness below 4 dB; lower the music there |
+| Garbage text | drawn by the picture model | remove it, write it with `gfx` |
+
+## Hands
+
+A [published test](https://localailab.info/2026/12/06/ai-anime-fingers-wan22-14b-quality/) with Wan 2.2 14B at 832x480 compared the 4-step LoRA with 20 full steps (guidance 3.5, shift 8). With the LoRA
+fingers melted, also at 1280x720. With 20 steps they held in four of four hand shots, for 741 s instead of 113 s a shot on an RTX 4070 Ti. Not repeated here. AniSora V3.2 in this kit also works with few steps
+(8), so plan two seeds for each shot with hands and keep the slow way for the one that matters.
+
+## Where an hour is best spent
+
+| Hour | On | Why |
+|---|---|---|
+| 1st | storyboard, reads, lengths | decides everything, needs no graphics card |
+| 2nd | the hero's reference picture | every shot inherits its faults |
+| 3rd | three seeds per key picture | seconds each; motion takes minutes and cannot rescue a bad start |
+| 4th | sound and pauses | half of the effect |
+| 5th | two hero shots in motion | that is what people remember |
+
+A still with a good camera move, wind and sound beats a full motion shot that swims.
+
+## Before calling it done
+
+- [ ] Sheet understood by somebody who does not know the story
+- [ ] Figures checked on crops: sides, ornaments, eyes, number of fingers in every close-up
+- [ ] No three equal lengths in a row; at least one real pause
+- [ ] Black and white check of the key pictures
+- [ ] `measure` without PROBLEM, or each one explained
+- [ ] Once on a phone, once without sound, once only listening. An agent cannot do this: ask the user and say so

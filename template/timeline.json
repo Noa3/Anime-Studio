@@ -1,0 +1,16 @@
+{
+ "title": "夜の配達",
+ "fps": 24,
+ "bpm": 160,
+ "voice_language": "jpn",
+ "hits": {"jump": 6, "title": 10},
+ "shots": [
+  {"id": "s01", "beats": 6, "desc": "Night above the city: the courier stands on the edge of a roof, wind, slow push in."},
+  {"id": "s02", "beats": 4, "desc": "She dives at the viewer, speed lines, white impact frame."},
+  {"id": "s03", "beats": 6, "desc": "Close-up, she smiles. The title slams in."}
+ ],
+ "lines": [
+  {"n": 1, "who": "girl", "beat": 1, "until": 5.5, "text": "最後の一通、届けるよ。", "sub": {"de": "Der letzte Brief. Ich bring ihn hin.", "en": "The last letter. I will deliver it."}},
+  {"n": 2, "who": "girl", "beat": 6.3, "until": 9.8, "text": "いっけえええ!!", "sub": {"de": "Looos!!", "en": "Gooo!!"}}
+ ]
+}

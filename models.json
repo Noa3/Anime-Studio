@@ -1,0 +1,146 @@
+[
+ {
+  "file": "diffusion_models/z_image_turbo_bf16.safetensors",
+  "size": 12309866400,
+  "sha256": "2407613050b809ffdff18a4ac99af83ea6b95443ecebdf80e064a79c825574a6",
+  "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/6fc90a3b1b653e935a0d175e260736de25b84df5/split_files/diffusion_models/z_image_turbo_bf16.safetensors",
+  "licence": "Apache-2.0",
+  "use": "first drawing of figures and places",
+  "set": "pictures"
+ },
+ {
+  "file": "text_encoders/qwen_3_4b_fp8_mixed.safetensors",
+  "size": 5631994051,
+  "sha256": "72450b19758172c5a7273cf7de729d1c17e7f434a104a00167624cba94f68f15",
+  "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/6fc90a3b1b653e935a0d175e260736de25b84df5/split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors",
+  "licence": "Apache-2.0",
+  "use": "text encoder of Z-Image",
+  "set": "pictures"
+ },
+ {
+  "file": "vae/ae.safetensors",
+  "size": 335304388,
+  "sha256": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38",
+  "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/6fc90a3b1b653e935a0d175e260736de25b84df5/split_files/vae/ae.safetensors",
+  "licence": "Apache-2.0",
+  "use": "VAE of Z-Image",
+  "set": "pictures"
+ },
+ {
+  "file": "diffusion_models/qwen_image_edit_2511_fp8mixed.safetensors",
+  "size": 20533762817,
+  "sha256": "c9fdc158e46d3b61ef75f21ae866ca2fe808bf4a53643120d1c1e87c19280a4e",
+  "url": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI/resolve/f68ace85e60b4a02a323e394253731947657b7d2/split_files/diffusion_models/qwen_image_edit_2511_fp8mixed.safetensors",
+  "licence": "Apache-2.0",
+  "use": "same figure in every scene",
+  "set": "pictures"
+ },
+ {
+  "file": "loras/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+  "size": 849608296,
+  "sha256": "22226e8d05d354bb356627d428809f5afd7819399b077238a2b70a82883a904f",
+  "url": "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning/resolve/107d238d68b8387e32843d0b4a2e24ceb0d3ad86/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+  "licence": "Apache-2.0",
+  "use": "4 steps instead of 30",
+  "set": "pictures"
+ },
+ {
+  "file": "text_encoders/qwen_2.5_vl_7b_nvfp4.safetensors",
+  "size": 6114433446,
+  "sha256": "c7bb24d331f5df991bab2ce76a15195b12652e86a69a79823183c6a047407463",
+  "url": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/1f12b17be14c89b026c51a91d67c32f84bb047bc/split_files/text_encoders/qwen_2.5_vl_7b_nvfp4.safetensors",
+  "licence": "Apache-2.0",
+  "use": "text encoder of Qwen-Image-Edit",
+  "set": "pictures"
+ },
+ {
+  "file": "vae/qwen_image_vae.safetensors",
+  "size": 253806246,
+  "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+  "url": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/1f12b17be14c89b026c51a91d67c32f84bb047bc/split_files/vae/qwen_image_vae.safetensors",
+  "licence": "Apache-2.0",
+  "use": "VAE of Qwen-Image-Edit",
+  "set": "pictures"
+ },
+ {
+  "file": "diffusion_models/Wan2_2-I2V_AniSoraV3_2_HIGH_14B_fp8_e4m3fn_scaled_KJ.safetensors",
+  "size": 15002999874,
+  "sha256": "f7c0904ea138964f47c8cea732a8bae3e4268d6b6775572f6cbdd1316fe6f2eb",
+  "url": "https://huggingface.co/Kijai/WanVideo_comfy_fp8_scaled/resolve/033a4e487f60220b3d6e469599a6aebc46e13cee/I2V/AniSora/Wan2_2-I2V_AniSoraV3_2_HIGH_14B_fp8_e4m3fn_scaled_KJ.safetensors",
+  "licence": "Apache-2.0",
+  "use": "motion, first steps",
+  "set": "motion"
+ },
+ {
+  "file": "diffusion_models/Wan2_2-I2V_AniSoraV3_2_LOW_14B_fp8_e4m3fn_scaled_KJ.safetensors",
+  "size": 15002999866,
+  "sha256": "6dceea0a08b2fab35824c89891eed6f3393796ef0d3b6ba46a3ebae33998a933",
+  "url": "https://huggingface.co/Kijai/WanVideo_comfy_fp8_scaled/resolve/033a4e487f60220b3d6e469599a6aebc46e13cee/I2V/AniSora/Wan2_2-I2V_AniSoraV3_2_LOW_14B_fp8_e4m3fn_scaled_KJ.safetensors",
+  "licence": "Apache-2.0",
+  "use": "motion, last steps",
+  "set": "motion"
+ },
+ {
+  "file": "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+  "size": 6735906897,
+  "sha256": "c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68",
+  "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+  "licence": "Apache-2.0",
+  "use": "text encoder of AniSora",
+  "set": "motion"
+ },
+ {
+  "file": "vae/wan_2.1_vae.safetensors",
+  "size": 253815318,
+  "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b",
+  "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/vae/wan_2.1_vae.safetensors",
+  "licence": "Apache-2.0",
+  "use": "VAE of AniSora",
+  "set": "motion"
+ },
+ {
+  "file": "frame_interpolation/rife_v4.26.safetensors",
+  "size": 22674688,
+  "sha256": "151874592c877740e5db11522f4514df569eeafb0a0fcb2696f16e9e8d317c94",
+  "url": "https://huggingface.co/Comfy-Org/frame_interpolation/resolve/aa7009be4d1471ea0bac91d6fe4d7e4b637cbbfc/frame_interpolation/rife_v4.26.safetensors",
+  "licence": "MIT",
+  "use": "16 to 24 fps",
+  "set": "finish"
+ },
+ {
+  "file": "upscale_models/realesr-animevideov3.pth",
+  "size": 2504012,
+  "sha256": "b8a8376811077954d82ca3fcf476f1ac3da3e8a68a4f4d71363008000a18b75d",
+  "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-animevideov3.pth",
+  "licence": "BSD-3-Clause",
+  "use": "720p to 1080p",
+  "set": "finish"
+ },
+ {
+  "file": "upscale_models/RealESRGAN_x4plus_anime_6B.pth",
+  "size": 17938799,
+  "sha256": "f872d837d3c90ed2e05227bed711af5671a6fd1c9f7d7e91c911a61f155e99da",
+  "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.2.4/RealESRGAN_x4plus_anime_6B.pth",
+  "licence": "BSD-3-Clause",
+  "use": "upscaling of single pictures",
+  "set": "finish"
+ },
+ {
+  "file": "diffusion_models/acestep_v1.5_xl_turbo_bf16.safetensors",
+  "size": 9974719892,
+  "sha256": "86a1afb0a1f711f0e3304ff65d874df3ae6783db683dcf982513fb9b6d14ae71",
+  "url": "https://huggingface.co/Comfy-Org/ace_step_1.5_ComfyUI_files/resolve/371bb1680f8c88d8c1083f6ffb6330d3d55bff76/split_files/diffusion_models/acestep_v1.5_xl_turbo_bf16.safetensors",
+  "licence": "MIT",
+  "use": "music",
+  "set": "music"
+ },
+ {
+  "file": "checkpoints/ace_step_1.5_turbo_aio.safetensors",
+  "size": 10025478736,
+  "sha256": "67b0f43aa5c51c840bd0228e6a935d8ff416ec87e5df2fc0637da17a561252bc",
+  "url": "https://huggingface.co/Comfy-Org/ace_step_1.5_ComfyUI_files/resolve/371bb1680f8c88d8c1083f6ffb6330d3d55bff76/checkpoints/ace_step_1.5_turbo_aio.safetensors",
+  "licence": "MIT",
+  "use": "text encoder and VAE of ACE-Step",
+  "set": "music"
+ }
+]
