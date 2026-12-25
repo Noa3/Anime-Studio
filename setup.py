@@ -441,9 +441,12 @@ def skill(a):
         notes = dst / "references" / LOCAL
         kept = notes.read_text(encoding="utf-8") if notes.is_file() else None
         if dst.exists() and not same_tree(src, dst):
+            safe, n = old / name, 1
+            while safe.exists():                                                 # two profiles within one second: never move one copy into the other
+                safe, n = old / f"{name}-{n + 1}", n + 1
             old.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(dst), str(old / name))
-            say("  moved     ", name, "->", old / name)
+            shutil.move(str(dst), str(safe))
+            say("  moved     ", name, "->", safe)
         if dst.exists():
             say("  ready     ", dst)
         else:
