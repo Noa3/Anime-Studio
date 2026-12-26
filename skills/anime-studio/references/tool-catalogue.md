@@ -22,7 +22,7 @@ Verdict: **use** = part of the kit; **special** = only for the named case; **ski
 
 | # | Repository | Licence | What it is | Verdict |
 |---|---|---|---|---|
-| 6 | [shitagaki-lab/see-through](https://github.com/shitagaki-lab/see-through) | Apache-2.0 code, weights OpenRAIL++-M | one illustration to about 23 inpainted layers (PSD) | **special**: Live2D-like parallax of a plain figure. Not part of this kit (12 to 16 GB, about 8 GB in NF4, about 8 min a picture on a 10 GB card). Tested: hair, coat and limbs came out clean, but horn, collar and brooch of the figure were lost, and parts at the lower edge are dropped upstream |
+| 6 | [shitagaki-lab/see-through](https://github.com/shitagaki-lab/see-through) | Apache-2.0 code, weights OpenRAIL++-M | one illustration to about 23 inpainted layers (PSD) | **special**: layers for a [rigged figure](rigged-figures.md) or for parallax. `rig` reads its folder, the program itself is installed separately (9 GB in NF4, about 8 min a picture on a 10 GB card). Tested on busts: face, eyes and hair good, clothes often missing. On a full figure horn, collar and brooch were lost, and parts at the lower edge are dropped upstream |
 | 7 | [shinshin86/mesh-avatar-studio](https://github.com/shinshin86/mesh-avatar-studio) | MIT, sample character excluded | illustration to a blinking, talking web avatar | **special**: talking head or stream avatar, not film. Not tested |
 | 8 | [Misakago/langcore-live2d-studio](https://github.com/Misakago/langcore-live2d-studio) | AGPL-3.0, artwork CC BY-NC-ND | 2.5D rig editor in the browser, own engine without Cubism | **special**, not tested; do not ship its characters |
 | 9 | [Inochi2D/inochi2d](https://github.com/Inochi2D/inochi2d) | BSD-2 | free puppet format and runtime | **special**: live 2D avatar. Not tested |
@@ -47,6 +47,13 @@ Verdict: **use** = part of the kit; **special** = only for the named case; **ski
 | 18 | [Wan-Video/Wan2.2](https://github.com/Wan-Video/Wan2.2) | Apache-2.0 | general image/text to video | **use** as fallback (`move model=wan`), e.g. for effects and landscapes. Its weights are not in models.json: `wan2.2_i2v_{high,low}_noise_14B_fp8_scaled` and the lightx2v 4-step LoRAs from `Comfy-Org/Wan_2.2_ComfyUI_Repackaged` |
 | 19 | [lllyasviel/sd-forge-layerdiffuse](https://github.com/lllyasviel/sd-forge-layerdiffuse) | Apache-2.0 code, weights OpenRAIL-M | pictures with transparent background (SDXL, Forge) | **skip**: old, needs Forge; draw overlays in HyperFrames |
 | 20 | [k4yt3x/video2x](https://github.com/k4yt3x/video2x) | AGPL-3.0 | upscaling and interpolation as one program | **skip** here: the same models (Real-ESRGAN, RIFE) already run in our scripts. Good single tool for finished videos: AppImage or AUR |
+
+## Found later: figures from one drawing
+
+| Repository | Licence | What it is | Verdict |
+|---|---|---|---|
+| [zeikar/iki](https://github.com/zeikar/iki) | MIT | free alternative to Live2D: auto-rigger, file format, player for the browser, MCP server | **use**: `rig` is built on it. Young and changing fast, therefore fixed versions in `setup.py` |
+| [Linaqruf/kanadeus](https://github.com/Linaqruf/kanadeus) | Apache-2.0 | studio around Iki: an agent draws and rigs, the user directs with pinned notes and compares takes. v0.1 beta, Windows package, the kit also runs on Linux | **special**: for a figure that carries a film, or a user who wants to direct himself. What we took from it: [rigged figures](rigged-figures.md#what-was-taken-from-kanadeus-and-what-not) |
 
 ## Missing in the list, but needed
 

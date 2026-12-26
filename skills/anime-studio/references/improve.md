@@ -32,7 +32,9 @@ For a finished or half-finished film, own or generated elsewhere. Watch first, t
 | Plastic skin, airbrush | illustration look instead of TV frame | "flat two-tone cel shading, hard shadow edge, thin dark lines"; no "masterpiece", no "highly detailed" |
 | Blow without force | no anticipation, no freeze, flash too early | 3 to 6 frames of gathering, contact, freeze of 2 to 4 frames, shake, silence before it |
 | Tiring | flash and shake on everything, all shots short | halve the effects; one long shot after the peak; `flash` |
-| Mouth is wrong | realistic lip sync on three lines of a mouth | [acting](craft.md#4-acting): avoid, simplify, then InfiniteTalk |
+| Mouth is wrong | realistic lip sync on three lines of a mouth | [acting](craft.md#4-acting): avoid, simplify, [rig](rigged-figures.md) for close-ups, then InfiniteTalk |
+| Face swims in a calm close-up | the video model redraws it in every frame | [rig](rigged-figures.md) the figure: the drawing stays, only its parts move |
+| Talking figure looks like a puppet | everything moves at once, on ones, blinks without reason | eyes first, then head, then body; `HOLD` 3; cut to the listener |
 | Seems to stop | complete still without a reason | blink, hair, dust, slow push. A freeze is fine if something led to it |
 | Bands in the sky | 8 bit, dark, flat | `grain(im, f, 4)` last |
 | Jerks at 48 or 60 fps | interpolation over held drawings | go back to 24 |

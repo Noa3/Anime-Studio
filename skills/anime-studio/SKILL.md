@@ -1,13 +1,13 @@
 ---
 name: anime-studio
 description: Use when making or improving anime. Local kit and craft.
-version: 3.0.0
+version: 3.1.0
 author: Noa3
 license: MIT
 platforms: [linux, windows]
 metadata:
   hermes:
-    tags: [anime, video, comfyui, anisora, wan, qwen-image-edit, hyperframes, voicevox, ace-step, storyboard]
+    tags: [anime, video, comfyui, anisora, wan, qwen-image-edit, hyperframes, voicevox, ace-step, storyboard, live2d, iki]
     homepage: https://github.com/Noa3/Anime-Studio
     related_skills: [blender-workshop, vtuber-avatar-production, p5js, manim-video, songwriting-and-ai-music]
 ---
@@ -28,6 +28,7 @@ On Windows the command is `ROOT/anime.cmd` in PowerShell and cmd, and `ROOT/anim
 - An anime looks wrong, stiff, cheap or "like AI": [improve](references/improve.md), symptom by symptom.
 - Questions about storyboard, timing, compositing, lip flaps, hits, subtitles, flashes: [craft](references/craft.md), with sources.
 - A list of "AI anime" repositories should be judged: [tool catalogue](references/tool-catalogue.md), most of it is not needed.
+- A figure talks or listens in close-up, over several lines or as a loop: [rigged figures](references/rigged-figures.md), one picture in layers instead of the video model.
 - Not for exact 3D acting of a rigged avatar.
 
 ## The kit
@@ -37,6 +38,7 @@ On Windows the command is `ROOT/anime.cmd` in PowerShell and cmd, and `ROOT/anim
 | New figure, background | Z-Image Turbo, 9 steps | `key` (kind still) |
 | Same figure in every scene | Qwen-Image-Edit 2511 + Lightning, 4 steps | `key` (kind edit) |
 | Motion | AniSora V3.2 (Wan 2.2 trained on anime), 8 steps, 1280x720 | `move` |
+| Dialogue, listener, loop from one front view | Iki rig over the layers of See-through (own installation) | `rig` |
 | 16 to 24 fps, 720p to 1080p | RIFE 4.26, Real-ESRGAN animevideov3 | `finish` |
 | Titles, HUD, lettering | HyperFrames (canvas to PNG with alpha) | `gfx` |
 | Voices | VOICEVOX (acted Japanese styles, credit line per voice) | `voices` |
@@ -57,6 +59,7 @@ On Windows the command is `ROOT/anime.cmd` in PowerShell and cmd, and `ROOT/anim
 | `shots.py` | look of the figures, key picture prompts, motion prompts |
 | `effects.py` | held drawings (on twos, threes), flashes, shakes, impact frames, light, camera pushes, slashes, per local frame |
 | `gfx/gfx.json`, `gfx/<id>.js` | titles, HUD, overlays |
+| `rig/rig.json`, `rig/<id>.js` | rigged figures: place and light, acting per frame |
 | `acting.py` | voice per role, acting notes per line |
 | `score.py` | music prompts, chosen clips, plan in beats, synthesised hits and effects |
 
@@ -71,6 +74,7 @@ On Windows the command is `ROOT/anime.cmd` in PowerShell and cmd, and `ROOT/anim
 4. **Figures first.** `key only=girl seeds=1,2,3,4`, look at the sheet, `pick girl=2`. A figure that exists already: put its picture into `ref/` and name it in `REF`.
 5. **Key pictures.** `key only=s01,s02 seeds=1,2,3`, look, `pick s01=3 s02=1`. Rules: [pictures and motion](references/pictures-and-motion.md).
 6. **Motion test** with one calm, one fast and one hero shot before the whole list: `move only=... tag=t1`, `watch raw t1`.
+   Calm dialogue close-ups do not need it: decide now which of them come from a [rig](references/rigged-figures.md) and leave those out of `MOVE`.
 7. **All shots** in one background run: `move tag=v1`. Meanwhile cut over the still key pictures: `cut out/rough.mp4` prints STILL ONLY for each missing shot.
 8. **Finish**: `finish v1`, repeats of weak shots with another tag: `move only=s08 tag=v2 seed=2`, `finish v2 s08`.
 9. **Graphics** ([HyperFrames](references/game-graphics-hyperframes.md)) and **sound** ([voices, music, mix](references/voice-music-sound.md)).
@@ -99,6 +103,7 @@ GPU commands (`key`, `move`, `musicgen`, `finish`) run for minutes to hours: sta
 - `para` from the side of the light turns moon and lamps grey. Shade the opposite side.
 - White flash plus inverting impact frames on several hits in a row is over the limit for photosensitive viewers. `flash out/film.mp4` counts them.
 - Interpolating the finished film to 48 or 60 fps destroys its timing. Repeat frames if somebody insists on the number.
+- A rig is one drawing. Turns up to 20 degrees, no hands, and not three such shots in a row, otherwise the film looks like a game dialogue.
 - Never edit a shell script that is running or waiting: bash reads on at the old position. Stop it, change it, start it again.
 - Two processes on one card: the second ran out of memory. The commands hold a lock per card; do not start `studio.py` or `upscale.py` around them.
 - Check the licence of the WEIGHTS, not of the repository. HunyuanVideo (therefore FramePack too) gives no rights in the EU, the UK and South Korea, MiniMax H3 also none in the USA.

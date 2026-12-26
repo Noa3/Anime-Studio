@@ -1,6 +1,6 @@
 # Licences
 
-State: 2026-12-25, read from the model cards, repositories and the files inside VOICEVOX. Check again before a commercial release.
+State: 2026-12-26, read from the model cards, repositories and the files inside VOICEVOX. Check again before a commercial release.
 
 ## Results may be published with
 
@@ -11,6 +11,8 @@ State: 2026-12-25, read from the model cards, repositories and the files inside 
 | ACE-Step 1.5 XL turbo | MIT (repackaged files: Apache-2.0) | none. Similarity to existing songs is not checked by anything |
 | RIFE 4.26 | MIT | none |
 | Real-ESRGAN | BSD-3-Clause | none for the pictures |
+| Iki 0.62 (rigged figures) | MIT | none for the pictures. The licence text goes along when the player or a page with it is passed on |
+| See-through (layers, own installation) | code Apache-2.0, weights CreativeML Open RAIL++-M | none for the pictures; its list of forbidden uses applies |
 | Fonts Dela Gothic One, Reggae One, Rampart One, Yuji Boku, Potta One | SIL OFL 1.1 | none for pictures; keep the licence text next to the font files |
 | VOICEVOX | software terms https://voicevox.hiroshiba.jp/term/ and **own terms per voice** | credit `VOICEVOX:name` for every voice in the film |
 

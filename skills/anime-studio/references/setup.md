@@ -8,7 +8,7 @@ The programs are in the repository https://github.com/Noa3/Anime-Studio, this sk
     python3 setup.py all --root /path/with/160GB --hermes-home "$HERMES_HOME" [--link /path/to/ComfyUI/models]
 
 `check` changes nothing. `all` downloads up to 103 GB, so ask the user first. `python3 setup.py test --root ROOT --quick` makes a small film without a graphics card.
-Update: `git pull`, then the steps `base` and `skill`. A second Hermes profile: the step `skill` again with its folder as `--hermes-home`. Your notes in `references/this-machine.md` stay.
+Update: `git pull`, then the steps `base`, `rig` and `skill`. A second Hermes profile: the step `skill` again with its folder as `--hermes-home`. Your notes in `references/this-machine.md` stay.
 
 Windows: `setup.cmd` instead of `python3 setup.py`, everything behind it is the same.
 
@@ -21,7 +21,7 @@ Windows: `setup.cmd` instead of `python3 setup.py`, everything behind it is the 
 | Memory | 124 GB | 64 GB should do because the two motion models are read from disk one after the other; not tested |
 | Disk | 103 GB models, about 12 GB programs, up to 15 GB working files per film | leave out sets with `--sets` |
 
-What works without an NVIDIA card: graphics, voices, effects, mix, cut. Pictures, motion and music do not.
+What works without an NVIDIA card: graphics, voices, shots of a finished rig, effects, mix, cut. Pictures, motion, music and the layers for a new rig do not.
 
 ## Measured
 
@@ -38,7 +38,7 @@ Graphics need about 0.35 s per frame, the final cut of 54 s about 45 s on 32 thr
 ## What goes where
 
 - `ROOT/comfy` ComfyUI at a fixed commit, `ROOT/venv` two Python 3.12 environments with fixed versions, `ROOT/models` weights with checked SHA-256, `ROOT/bin` uv, node and ffmpeg if the system
-  has none that fits, `ROOT/tools` HyperFrames, VOICEVOX and the own programs.
+  has none that fits, `ROOT/tools` HyperFrames, Iki, VOICEVOX and the own programs.
 - Settings: `ROOT/studio.env`. `STUDIO_MODELS` may list several folders, separated by a colon, on Windows by a semicolon. `STUDIO_GPU2` is the card for upscaling and may be the same.
 - `ROOT/fonts` five Japanese display fonts from Google Fonts with checked SHA-256.
 - Nothing is installed system-wide. Uninstall: delete ROOT and the skill folders.

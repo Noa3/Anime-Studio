@@ -4,7 +4,7 @@ Linux x86_64 or Windows 10/11 x64, Python 3.9+. Windows without Python: setup.cm
 
   python3 setup.py check                                   what this machine has and what is missing; changes nothing
   python3 setup.py all  --root DIR [options]               every step below in order; can be repeated, finished work is skipped
-  python3 setup.py STEP --root DIR [options]               base | fonts | programs | comfy | tools | hyperframes | voicevox | models | skill | test
+  python3 setup.py STEP --root DIR [options]               base | fonts | programs | comfy | tools | hyperframes | rig | voicevox | models | skill | test
 
 options
   --link DIR        folder with existing ComfyUI models (repeatable). Files with the right name, size and SHA-256 are linked instead of downloaded; DIR is only read
@@ -33,6 +33,7 @@ KIT = Path(__file__).resolve().parent
 WIN = os.name == "nt"
 COMFY = ("https://github.com/Comfy-Org/ComfyUI", "3c80da7f87ee359b2d06f107cb3c0797079dfbbb")                    # the exact state the films were made with, a bit after v0.36.0
 HYPERFRAMES = "0.10.65"
+IKI = {"@ikijs/mcp": "0.62.0", "@ikijs/editor": "0.57.0", "@ikijs/engine": "0.17.0", "@ikijs/format": "0.16.1"}               # young and changing: always update the four together
 UV = (("https://github.com/astral-sh/uv/releases/download/0.13.5/uv-x86_64-unknown-linux-gnu.tar.gz", "f68d291c75783122dad58ab77def0e13f3233f358731db5d6d7e8715603b928f"),
       ("https://github.com/astral-sh/uv/releases/download/0.13.5/uv-x86_64-pc-windows-msvc.zip", "a38b8d1902b7cfbc76b423ba1bb456f623f42064cdc72628b6075b89afd1019a"))[WIN]
 NODE = (("https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz", "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17"),
@@ -55,7 +56,7 @@ FONTS = ("https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54
      "bde843868b56e429e1c863da2efa76df533162b226d990efcb96d533b0ca2a93"),
 ])
 LOCAL = "this-machine.md"                                                        # notes of this machine inside the skill, never part of the repository
-STEPS = ["base", "fonts", "programs", "comfy", "tools", "hyperframes", "voicevox", "models", "skill", "test"]
+STEPS = ["base", "fonts", "programs", "comfy", "tools", "hyperframes", "rig", "voicevox", "models", "skill", "test"]
 
 
 def say(*a):
@@ -343,16 +344,31 @@ def tools(a):
     venv(a.root, "tools", "tools.txt", "import numpy, scipy, soundfile, librosa, pyloudnorm, PIL, faster_whisper; print(1)")
 
 
+def npm(r, d, name, deps, env):
+    node = shutil.which("node", path=env["PATH"])
+    cmd = [node, next((p for p in (r / "tools/node").glob("*/node_modules/npm/bin/npm-cli.js")), None) or Path(node).parent / "node_modules/npm/bin/npm-cli.js"] if WIN else ["npm"]
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "package.json").write_text(json.dumps({"name": name, "private": True, "dependencies": deps}))
+    sh([*cmd, "install", "--no-audit", "--no-fund", "--loglevel=error"], cwd=d, env=env)
+
+
+def rig(a):
+    """Iki (MIT): rigger and player for figures in layers. The browser and its driver are those of HyperFrames."""
+    r, d = a.root, a.root / "tools/iki"
+    f = d / "package.json"
+    if not (d / "node_modules/@ikijs/mcp").is_dir() or json.loads(f.read_text())["dependencies"] != IKI:
+        npm(r, d, "anime-studio-iki", IKI, dict(path_env(r), **own_home(r / "tools/hyperframes/user"), npm_config_cache=str(r / "tools/hyperframes/npm-cache")))
+    say("Iki", IKI["@ikijs/mcp"])
+
+
 def hyperframes(a):
     r, d = a.root, a.root / "tools/hyperframes"
     env = dict(path_env(r), **own_home(d / "user"), npm_config_cache=str(d / "npm-cache"), HYPERFRAMES_CACHE_DIR=str(d / "cache"), HYPERFRAMES_NO_TELEMETRY="1",
                DO_NOT_TRACK="1", HYPERFRAMES_NO_UPDATE_CHECK="1", HYPERFRAMES_SKIP_SKILLS="1", PUPPETEER_SKIP_DOWNLOAD="1")       # the first call, even --help, writes into HOME with telemetry on
     node = shutil.which("node", path=env["PATH"])
     exe = [node, d / "node_modules/hyperframes/bin/hyperframes.mjs"]
-    npm = [node, next((p for p in (r / "tools/node").glob("*/node_modules/npm/bin/npm-cli.js")), None) or Path(node).parent / "node_modules/npm/bin/npm-cli.js"] if WIN else ["npm"]
     if not exe[1].exists():
-        (d / "package.json").write_text(json.dumps({"name": "anime-studio-hyperframes", "private": True, "dependencies": {"hyperframes": HYPERFRAMES}}))
-        sh([*npm, "install", "--no-audit", "--no-fund", "--loglevel=error"], cwd=d, env=env)
+        npm(r, d, "anime-studio-hyperframes", {"hyperframes": HYPERFRAMES}, env)
     b = system_browser()
     if not b:
         sh([*exe, "browser", "ensure"], env=env)
@@ -480,7 +496,7 @@ Written by setup.py on {time.strftime('%Y-%m-%d')}, {platform.system()}. Add mea
 
 
 def test(a):
-    """A real check: a project from the template with graphics, a voice and a cut, and on the GPU one small picture that moves."""
+    """A real check: a project from the template with graphics, a voice, a rigged figure and a cut, and on the GPU one small picture that moves."""
     r, name = a.root, "selftest"
     shutil.rmtree(r / "projects" / name, ignore_errors=True)
     shutil.rmtree(r / "work" / name, ignore_errors=True)
@@ -489,10 +505,11 @@ def test(a):
     sh([*an, name, "info"])
     sh([*an, name, "gfx"])
     sh([*an, name, "voices"])
+    sh([*an, name, "rig", "s03"])
     if a.quick:
         w = r / "work" / name
         sh([*an, name, "cut", w / "quick.mp4"])
-        say("quick test done:", w / "quick.mp4", "- grey pictures with lettering are right, the GPU part was left out")
+        say("quick test done:", w / "quick.mp4", "- two grey shots, then the figure with the title: that is right, the GPU part was left out")
         return
     jobs = r / "work" / name / "jobs_test.json"
     w = r / "work" / name

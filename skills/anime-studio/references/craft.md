@@ -50,7 +50,7 @@ What professional anime does and how to get it in this studio. Read it before th
 - Japanese mouths are drawn before the voice is recorded: closed, half, open, in mixed order, on threes [L]. Exact phonemes are not expected and look foreign. Options, from cheap to costly:
   1. Avoid it: back of the head, listener, wide shot, hand over the mouth, voice over a landscape. TV does it all the time.
   2. "She speaks" in the motion prompt, `HOLD` 2 or 3. Good enough below half of the picture height.
-  3. Three mouths of one key picture with the edit model ("mouth half open, change nothing else"), changed on threes while the line is loud. Not built into the kit.
+  3. A [rigged figure](rigged-figures.md): three mouths, changed on threes by the loudness of the line, eyes and head as you write them. The best way for several lines in close-up.
   4. InfiniteTalk (Apache-2.0, in ComfyUI) from picture and voice. In a published test on anime it opened the mouth on the stressed syllables with clean lines, but only with the official template
      (guidance 1, turbo LoRA, 6 steps); without guidance at full steps the mouth stayed shut. Wan 2.2 S2V kept the picture but drew a heavy, realistic mouth [M]. Documented, not run here.
 - A pause before an answer is acting. Length changes its meaning. Keep a blink or some hair moving so that it does not look like a stopped player.

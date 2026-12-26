@@ -1,9 +1,9 @@
 """Cut the film: finished shot frames + graphics + impact effects + sound -> MP4.
 
-anime PROJECT cut OUT.mp4 [sub=de] [only=s01,s02] [stills=DIR@20,300] [src=up] [crf=14]
+anime PROJECT cut OUT.mp4 [sub=de] [subsize=17] [only=s01,s02] [stills=DIR@20,300] [src=up] [crf=14]
 
 Frames come from W/<src>/<shot>/f_NNNN.png (1920x1080, 24 fps, from finish), graphics from W/gfx/<id>/. A missing shot shows its key picture and a missing graphic is
-skipped; both are printed (STILL ONLY, GRAPHICS), so an unfinished cut is never mistaken for the film. sub=de burns the German lines in; without sub all languages go into
+skipped; both are printed (STILL ONLY, GRAPHICS), so an unfinished cut is never mistaken for the film. sub=de burns the German lines in, subsize=26 for a telephone; without sub all languages go into
 the file as switchable tracks. What happens on which frame stands in effects.py of the project, see template/effects.py.
 """
 import json
@@ -176,7 +176,7 @@ def main():
             assert t.count(line) == 1, line
             t = t.replace(line, "{\\" + tag + "}" + line.replace("! ", "!\n", 1).replace(": ", ":\n"))
         tmp.write_text(t, encoding="utf-8")
-        style = "FontName=Noto Sans,Bold=1,FontSize=17,PrimaryColour=&H00FFFFFF,OutlineColour=&H00201018,BorderStyle=1,Outline=1.6,Shadow=0.6,MarginV=20"
+        style = f"FontName=Noto Sans,Bold=1,FontSize={OPT.get('subsize', 17)},PrimaryColour=&H00FFFFFF,OutlineColour=&H00201018,BorderStyle=1,Outline=1.6,Shadow=0.6,MarginV=20"
         vf = f"subtitles={tmp.name}:force_style='{style}'," + vf
     elif whole:
         k = 0
