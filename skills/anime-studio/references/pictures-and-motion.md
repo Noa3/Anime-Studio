@@ -29,3 +29,31 @@
 - 33 to 57 frames are enough for shots of 1.5 to 3 s. Render 6 to 10 frames more than the shot needs and drop the first ones, the model starts slowly.
 - Trained at 16 fps. Calm shots: RIFE times 3, every 2nd frame. Action: play the frames at 24 fps.
 - Measured on an RTX 5090 that was shared with other programs: 33 frames 85 s, 45 frames 125 s, 57 frames 175 s, plus about 70 s for loading once.
+
+## Camera through a still
+
+`anime PROJECT camera SHOT` moves a real camera in front of one picture: the roof passes the city, the moon stands still. A zoom (`push`) makes everything grow alike and shows that it is a photo of a drawing.
+For places, pauses, a figure that thinks or listens, and shots for which the motion model would only make the lines swim. Not for turning around something, and nothing in the picture moves by itself: add dust, rain, light or
+a line of sound.
+
+    CAMERA = {
+        "s01": dict(move=(110, 0), plate="key:s01bg"),       # sideways, the figure passes the city
+        "s04": dict(dolly=0.05, ease="both"),                # slowly in
+    }
+
+1. Pick the key picture and give the shot an entry in `CAMERA`. `camera look s01` then shows depth, first and last frame, and in red what has to be painted in.
+2. `move` is the way of the nearest thing against the farthest in pixels at 1920, `dolly` 0.05 lets the nearest thing grow by 5 %. 40 to 60 is calm, above 100 is a statement.
+3. **Above about 60 pixels, or `dolly` 0.06, give a `plate`**, the same picture without the figure and in the same size. An edit in `KEY` makes it in 8 s, then `key only=s01bg` and `pick s01bg=1`:
+   `"s01bg": ("edit", ["key:s01"], "Remove the woman and her scarf completely. Show the city, the sky, the moon and the roof edge that were hidden behind her, continued in the same painting style. Change nothing else: same framing,`
+   `same moon, same buildings, same colors.")`. Its colours are matched to the picture automatically. Without a plate the gap beside the figure is filled softly from its surroundings, which is good in front of a sky and visible in front of a city.
+4. `camera s01` writes the frames where `cut` looks for them. Take the shot out of `MOVE`, and out of `SKIP`, `SPAN` and `HOLD` in `effects.py` (the template holds s01 on twos): the frames fit the shot exactly, and a
+   camera runs on ones. `push`, `SHAKE` and graphics work as usual.
+
+Tried with eight pictures: anime at night, a room, a portrait with long hair, a dive at the viewer, a tower in a storm, a flat cartoon, a street and a photorealistic crowd. Depth came out right in all of them. Loose hair in front of a calm
+background goes along with the head; in front of a busy one only the plate saves it. Depth takes 1 to 2 s on an RTX 3080 plus the start of the server, a shot of 54 frames about 16 s with 10 processes on a processor with 32 threads.
+
+## Photo to background
+
+Qwen-Image-Edit turns a photo into a background painting and keeps the place: "Repaint this photograph as a background painting of a high-budget Japanese TV anime: hand-painted gouache look, clear simplified shapes, crisp edges, rich but clean
+colors. Keep the same place, camera, perspective and every building. No people, no text." **Name weather and time of day.** With "luminous sky with large painted clouds" in the prompt a rainy evening became a sunny noon. 7 s per seed, tried
+on two generated photographs. Use photos of your own: a photographer's picture stays his work when it is repainted.

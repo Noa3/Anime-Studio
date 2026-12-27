@@ -36,7 +36,7 @@ built once per figure, clothes and view, and after that no graphics card is need
    else, list below.
 6. **Shot** in `rig/rig.json` (figure, background, size, place, light) and the acting in `rig/SHOT.js`. `anime PROJECT rig help` has every field, `rig/s03.js` of the template is a small example.
    Voices first (`voices`), the mouth is read from their loudness. Leave the shot out of `MOVE`: `rig` and `finish` write into the same folder, the last one wins.
-7. `rig SHOT`, then `cut` as always. `grade`, `push`, `SHAKE`, graphics and `HOLD` work on it like on any other shot.
+7. `rig SHOT`, then `cut` as always. `grade`, `push`, `SHAKE`, graphics and `HOLD` work on it like on any other shot. Take it out of `SKIP` and `SPAN` in `effects.py`.
 
 `HOLD` on 3 with `step` 3, or on 2 with `step` 4, gives the look of single drawings and keeps mouth and picture together. On ones it looks like a game portrait. Choose one per film.
 

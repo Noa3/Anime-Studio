@@ -26,7 +26,7 @@ import numpy as np
 from PIL import Image, ImageColor, ImageDraw, ImageFilter
 from scipy import ndimage as nd
 
-from studio_env import ENV, HERE, P, ROOT, TL, W, gpu_lock, own_home, there
+from studio_env import ENV, HERE, P, ROOT, TL, W, cut_note, gpu_lock, own_home, there
 
 IKI, HF = ROOT / "tools/iki", ROOT / "tools/hyperframes"
 ROLE = {"back hair": "hair_back", "neck": "neck", "face": "face", "ears": "face", "earwear": "face", "mouth": "mouth", "nose": "nose", "eyewhite": "eye", "irides": "iris", "eyelash": "lash",
@@ -322,6 +322,7 @@ def shot(sid):
         seen.add(hash(fr.resize((240, 135)).tobytes()))
     opened = sum(1 for a, b in zip([0, *mouth], mouth) if b > a == 0)
     print("RIG", sid, len(files), "frames,", len(seen), "different,", opened, "times the mouth opens", "" if len(seen) > len(files) / 4 else "PROBLEM: hardly any movement")
+    cut_note(sid, "SKIP", "SPAN")
 
 
 def main():

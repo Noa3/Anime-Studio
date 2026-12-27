@@ -23,3 +23,6 @@ MOVE = {
     "s02": ("fast", 45, 5.0, "She plunges toward the camera at high speed, screaming, the hand with the letter comes closer and closer until it fills the picture, the scarf whips behind her."),
     "s03": ("smooth", 45, 2.5, "She lifts her head and grins, blinks once, the hair and the scarf move in the wind, city lights shimmer."),
 }
+
+# Camera through a still instead of motion, for places and pauses: anime NAME camera s01. The words are explained by anime NAME camera help
+CAMERA = {}                                                                      # "s01": dict(move=(110, 0), plate="key:s01bg") sideways, "s04": dict(dolly=0.05, ease="both") slowly in

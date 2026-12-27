@@ -142,5 +142,14 @@
   "licence": "MIT",
   "use": "text encoder and VAE of ACE-Step",
   "set": "music"
+ },
+ {
+  "file": "geometry_estimation/depth_anything_3_mono_large.safetensors",
+  "size": 1336748056,
+  "sha256": "9b44eda5bedba5b4e125686fdb79d1db309c1b9785277576eb930f885b008f96",
+  "url": "https://huggingface.co/Comfy-Org/Depth-Anything-3/resolve/8265be070134dc7459217308cdc03109bde199b0/geometry_estimation/depth_anything_3_mono_large.safetensors",
+  "licence": "Apache-2.0",
+  "use": "near and far in a picture, for the camera",
+  "set": "camera"
  }
 ]

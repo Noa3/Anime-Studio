@@ -12,13 +12,14 @@ when an anime looks "like AI". Those pages are useful without installing anythin
 - [How anime is made to work](skills/anime-studio/references/craft.md)
 - [Make an existing anime better](skills/anime-studio/references/improve.md): symptom, cause, remedy
 - [Rigged figures](skills/anime-studio/references/rigged-figures.md): let one drawing talk, listen and blink, for dialogue scenes
-- [Tool catalogue](skills/anime-studio/references/tool-catalogue.md): the viral "20 free repos" list, checked one by one
+- [Camera through a still](skills/anime-studio/references/pictures-and-motion.md#camera-through-a-still): one picture, and the roof passes the city while the moon stands still
+- [Tool catalogue](skills/anime-studio/references/tool-catalogue.md): two viral "20 free repos" lists, checked one by one
 
 ## What you need
 
 - Linux x86_64, or Windows 10 and 11 (tested on 11, see [setup](skills/anime-studio/references/setup.md#windows))
 - An NVIDIA card for pictures, motion and music. Tested with an RTX 5090. With only 5 GB free on it pictures and music still worked, slower. Graphics, voices, finished rigs, sound and cut need no card
-- About 160 GB of free disk space, 103 GB of it for the models
+- About 160 GB of free disk space, 105 GB of it for the models
 - Python 3.9 or newer and Git
 
 ## Install
@@ -51,7 +52,7 @@ Only the skill, without the programs: `hermes skills install Noa3/Anime-Studio/s
 
 ## Questions
 
-**What does the work?** Z-Image Turbo and Qwen-Image-Edit draw, AniSora V3.2 animates, VOICEVOX speaks Japanese, ACE-Step makes the music, HyperFrames draws titles, Iki moves talking figures, FFmpeg writes the film. ComfyUI runs the models.
+**What does the work?** Z-Image Turbo and Qwen-Image-Edit draw, AniSora V3.2 animates, VOICEVOX speaks Japanese, ACE-Step makes the music, HyperFrames draws titles, Iki moves talking figures, Depth Anything 3 tells the camera what is near and far, FFmpeg writes the film. ComfyUI runs the models.
 
 **May I publish my film?** The models in the kit allow it. Every VOICEVOX voice has its own terms and wants a credit line. Details: [licences](skills/anime-studio/references/licences.md).
 
@@ -63,7 +64,7 @@ Only the skill, without the programs: `hermes skills install Noa3/Anime-Studio/s
 
 ## Working on the kit
 
-`python tests/test_studio.py` with the Python of the installed studio (`ROOT/venv/tools`) checks the flash counter, the light effects, the held drawings and the rigged figures. `setup.py test --root ROOT --quick` makes a film
+`python tests/test_studio.py` with the Python of the installed studio (`ROOT/venv/tools`) checks the flash counter, the light effects, the held drawings, the camera through a still and the rigged figures. `setup.py test --root ROOT --quick` makes a film
 without a graphics card, without `--quick` it also tries every model.
 
 ## Licence

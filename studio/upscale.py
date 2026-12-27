@@ -12,13 +12,14 @@ import torch.nn.functional as F
 from PIL import Image
 from spandrel import ModelLoader
 
-from studio_env import MODELS
+from studio_env import MODELS, model_missing
 
 src, out = Path(sys.argv[1]), Path(sys.argv[2])
 opt = dict(a.split("=", 1) for a in sys.argv[3:])
 W, H = (int(v) for v in opt.get("size", "1920x1080").split("x"))
 mix = float(opt.get("mix", 0.8))
 name = {"video": "realesr-animevideov3.pth", "still": "RealESRGAN_x4plus_anime_6B.pth"}[opt.get("net", "video")]
+model_missing((f"upscale_models/{name}", "finish"))
 path = next(p for p in (Path(m) / "upscale_models" / name for m in MODELS) if p.exists())
 gpu = torch.cuda.is_available()
 net = ModelLoader().load_from_file(str(path)).eval()

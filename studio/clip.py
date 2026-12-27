@@ -13,7 +13,7 @@ import sys
 
 from PIL import Image, ImageOps
 
-from studio_env import TL, W, options, there
+from studio_env import TL, W, cut_note, options, there
 
 SIZE = (1920, 1080)
 
@@ -39,6 +39,7 @@ def clip(sid, src, opt):
         subprocess.run(["ffmpeg", "-v", "error", "-ss", opt.get("at", "0"), "-i", str(src), "-an", "-vf", f"fps={fps},{fit}", "-frames:v", str(need), "-start_number", "0", str(out / "f_%04d.png")], check=True)
     n = len(list(out.glob("f_*.png")))
     print("CLIP", sid, n, "of", need, "frames" + ("" if n >= need else ", TOO SHORT: the last picture stands still for the rest"))
+    cut_note(sid, "SKIP", "SPAN")
 
 
 def song(name, src, opt):

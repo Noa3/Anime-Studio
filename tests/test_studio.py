@@ -1,24 +1,34 @@
-"""Checks with known answers for the flash screening, the light effects, the held drawings and the layers and lips of rigged figures. Needs ffmpeg, NumPy, SciPy and Pillow, no graphics card and no installed studio.
+"""Checks with known answers for the flash screening, the light effects, the held drawings, the camera through a still and the layers and lips of rigged figures. Needs ffmpeg, NumPy, SciPy and Pillow, no graphics card and no installed studio.
 
     ROOT/venv/tools/bin/python tests/test_studio.py          (Windows: ROOT\\venv\\tools\\Scripts\\python)
 """
 import ast
+import contextlib
+import io
+import json
+import os
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage as nd
 
 STUDIO = Path(__file__).resolve().parents[1] / "studio"
 sys.path.insert(0, str(STUDIO))
 sys.dont_write_bytecode = True
 
+import camera
 import cutfx
 import flash
 import rig
+import run
+import studio_env
 
 BLACK = "color=c=black:s=640x360:r=24"
 BOX = ",drawbox={area}c={col}:t=fill:enable='lt(mod(n,{n}),{half})'"
@@ -94,6 +104,202 @@ class Hold(unittest.TestCase):
 
     def test_cut_inside_a_shot_starts_a_new_drawing(self):
         self.assertEqual(self.held(3, [("a", 0), ("b", 5)]), [0, 0, 0, 3, 3, 5, 5, 5, 8, 8, 8, 11])
+
+
+class Camera(unittest.TestCase):
+    """A red square close to the camera in front of a far wall with grey stripes. So every pixel of every frame is known."""
+
+    def setUp(self):
+        self.wall = np.full((270, 480, 3), 90, np.uint8)
+        self.wall[:, ::60] = 200                                                 # stripes at 0, 60, 120 ...
+        self.wall[:, 1::60] = 200
+        self.pic, self.depth = self.wall.copy(), np.zeros((270, 480), np.float32)
+        self.pic[90:180, 200:290] = (200, 20, 30)
+        self.wall[90:180, 200:290] = (20, 200, 60)                               # only the picture without the square shows this door
+        self.depth[90:180, 200:290] = 1
+
+    def frame(self, u, plate=True, **o):
+        o = dict(move=(0, 0), dolly=0.0, focus=0.0) | o
+        s = camera.sheets(self.pic, self.depth, *o.values(), *((self.wall, np.zeros_like(self.depth)) if plate else ()))
+        return camera.view(s, *o.values(), u)
+
+    def red(self, im):
+        y, x = np.nonzero((im[..., 0] > 150) & (im[..., 1] < 60))
+        return x.min(), x.max(), y.min(), y.max()
+
+    def stripes(self, im):
+        return np.flatnonzero(im[20, :, 0] > 150)
+
+    def test_near_passes_far(self):
+        a, b = self.frame(0, move=(40, 0))[0], self.frame(1, move=(40, 0))[0]
+        k = camera.reserve((40, 0), 0, 0, (480, 270))                            # the picture is shown a little larger, so that no frame looks past the border
+        self.assertAlmostEqual(self.red(b)[0] - self.red(a)[0], 40 / k, delta=1.5)
+        self.assertLessEqual(np.abs(self.stripes(a) - self.stripes(b)).max(), 0)
+
+    def test_focus_near_moves_the_far(self):
+        a, b = self.frame(0, move=(40, 0), focus=1.0)[0], self.frame(1, move=(40, 0), focus=1.0)[0]
+        self.assertAlmostEqual(self.red(a)[0], self.red(b)[0], delta=1)
+        k = camera.reserve((40, 0), 0, 1.0, (480, 270))
+        gone = self.stripes(b) - self.stripes(a)[4]                              # one stripe in the middle, looked for in the last frame
+        self.assertLess(np.abs(gone + 40 / k).min(), 1.5)
+
+    def test_even_ground_says_nothing_about_the_gain(self):
+        n = np.random.default_rng(1).normal(0, 0.4, 97 * 4000)                   # a plain sky: only noise, here with a false gain of 1.5
+        g, o = camera.fit(90 + n, 100 + 1.5 * n)
+        self.assertEqual(g, 1.0)
+        self.assertAlmostEqual(o, 10, delta=0.2)
+        x = np.random.default_rng(2).uniform(20, 220, 97 * 4000)                 # a real picture: gain and offset are found
+        g, o = camera.fit(x, 1.2 * x - 7)
+        self.assertAlmostEqual(g, 1.2, delta=0.01)
+        self.assertAlmostEqual(o, -7, delta=0.5)
+
+    def test_going_in_is_no_zoom(self):
+        a, b = self.frame(0, dolly=0.2)[0], self.frame(1, dolly=0.2)[0]
+        w = [x[1] - x[0] + 1 for x in (self.red(a), self.red(b))]
+        self.assertAlmostEqual(w[1] / w[0], 1 / (1 - 0.2), delta=0.03)
+        self.assertEqual(self.stripes(a).tolist(), self.stripes(b).tolist())
+
+    def test_the_wall_behind_comes_from_the_plate(self):
+        im, side = self.frame(1, move=(40, 0))
+        ref = camera.view(camera.sheets(self.wall, np.zeros_like(self.depth), (40, 0), 0.0, 0.0), (40, 0), 0.0, 0.0, 1)[0]
+        side = nd.binary_erosion(side, iterations=2)
+        self.assertGreater(side.sum(), 1000)
+        self.assertLess(np.abs(im.astype(int) - ref)[side].max(), 30)
+        self.assertGreater((im[..., 1][side] > 150).sum(), 1000)                 # one looks at the door
+
+    def test_without_a_plate_nothing_of_the_square_stays(self):
+        im, side = self.frame(1, plate=False, move=(40, 0))
+        x0 = self.red(im)[0]
+        self.assertGreater(side.sum(), 1000)
+        self.assertLess(im[90:180, 150:x0 - 3, 0].astype(int).max() - im[90:180, 150:x0 - 3, 1].max(), 30)                          # no red to the left of it
+
+    def test_thin_strand_goes_along(self):
+        for a in (self.pic, self.wall):
+            a[60:210, 290:] = 90                                                 # an even ground beside it. In front of a busy one only the plate helps
+        self.pic[130:132, 290:296] = (200, 20, 30)                               # a hair that the depth map does not know, 24 pixels long at 1920
+        for plate in (True, False):
+            a, b = (self.frame(u, plate=plate, move=(40, 0))[0] for u in (0, 1))
+            self.assertAlmostEqual(self.red(b)[1] - self.red(a)[1], 40 / camera.reserve((40, 0), 0, 0, (480, 270)), delta=1.5)
+            self.assertAlmostEqual(self.red(a)[1] - self.red(a)[0], 96 / camera.reserve((40, 0), 0, 0, (480, 270)), delta=3)       # and leaves nothing behind
+
+    def test_no_look_past_the_border(self):
+        for o in (dict(move=(60, 30)), dict(move=(60, 0), focus=1.0), dict(dolly=-0.2), dict(move=(-50, 20), dolly=0.2, focus=0.5)):
+            o = dict(move=(0, 0), dolly=0.0, focus=0.0) | o
+            for u in (0, 0.5, 1):
+                rx, ry = camera.rays(*o.values(), u, (480, 270))
+                for q in (0, 1):
+                    self.assertGreaterEqual(min((rx[0] + rx[1] * q).min(), (ry[0] + ry[1] * q).min()), 0)
+                    self.assertLessEqual((rx[0] + rx[1] * q).max(), 479)
+                    self.assertLessEqual((ry[0] + ry[1] * q).max(), 269)
+
+
+class CameraCommand(unittest.TestCase):
+    """The command from shots.py to the finished frames. Only the enlarging and the depth model are replaced, by a plain resize and an empty depth."""
+
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.dir = Path(t.name)
+        self.p, self.w, self.models = (self.dir / n for n in ("project", "work", "models"))
+        for d in (self.p, self.w / "key", self.models / "upscale_models", self.models / "geometry_estimation"):
+            d.mkdir(parents=True)
+        (self.models / "upscale_models/RealESRGAN_x4plus_anime_6B.pth").touch()
+        (self.models / "geometry_estimation/depth_anything_3_mono_large.safetensors").touch()
+        self.shots, self.effects, self.work = types.ModuleType("shots"), types.ModuleType("effects"), []
+        env = dict(STUDIO_GPU="cpu", STUDIO_PYTHON=sys.executable)
+        for m in (mock.patch.multiple(studio_env, P=self.p, W=self.w, ROOT=self.dir, ENV=env, MODELS=[str(self.models)], TL={"shots": [dict(id="s01", frames=3), dict(id="s02", frames=3)]}),
+                  mock.patch.dict(sys.modules, shots=self.shots, effects=self.effects), mock.patch.object(run, "run", self.depth), mock.patch.object(run, "scope", lambda: []),
+                  mock.patch.object(camera.subprocess, "run", self.enlarge)):
+            m.start()
+            self.addCleanup(m.stop)
+        for n in ("s01", "s02"):
+            self.colour(self.w / f"key/{n}.png", (0, 200, 0))
+
+    def colour(self, p, c, size=(1664, 928)):
+        Image.new("RGB", size, c).save(p)
+
+    def enlarge(self, cmd, **_):
+        src, out = next((cmd[i + 1], cmd[i + 2]) for i, x in enumerate(cmd) if str(x).endswith("upscale.py"))
+        self.work.append(Path(out).stem)
+        Image.open(src).resize((960, 540)).save(out)
+
+    def depth(self, jobs, gpu=None):
+        for j in json.loads(Path(jobs).read_text()):
+            self.work.append(j["label"])
+            Image.new("L", (960, 540)).save(j["out"])
+
+    def go(self, *args, **table):
+        """-> what it printed, or the message it ended with"""
+        self.shots.CAMERA, said = table, io.StringIO()
+        self.work.clear()
+        with mock.patch.object(sys, "argv", ["camera", *args]), contextlib.redirect_stdout(said):
+            try:
+                camera.main()
+            except SystemExit as e:
+                return str(e.code)
+        return said.getvalue()
+
+    def shown(self, sid="s01"):
+        f = sorted((self.w / "up" / sid).glob("*.png"))
+        self.assertEqual(len(f), 3)
+        return Image.open(f[1]).getpixel((960, 540))
+
+    def test_another_picture_is_used_even_if_it_is_older(self):
+        self.go("s01", s01=dict(move=(40, 0)))
+        self.assertEqual(self.shown(), (0, 200, 0))
+        self.colour(self.p / "old.png", (200, 0, 0))
+        os.utime(self.p / "old.png", (1e9, 1e9))
+        self.go("s01", s01=dict(move=(40, 0), picture="old.png"))
+        self.assertEqual(self.shown(), (200, 0, 0))
+        self.assertEqual(self.work, ["s01", "s01_depth"])
+        self.go("s01", s01=dict(move=(60, 0), picture="old.png"))
+        self.assertEqual(self.work, [])                                          # nothing is made twice
+
+    def test_wrong_options_are_named_and_keep_the_frames(self):
+        self.go("s01", s01=dict(move=(40, 0)))
+        for o, word in ((dict(move=90), "move"), (dict(move=(90,)), "move"), (dict(move=(90, 0, 0)), "move"), (dict(move="90,0"), "move"), (dict(move=(float("nan"), 0)), "move"), (dict(dolly="0.1"), "dolly"),
+                        (dict(dolly=float("nan")), "dolly"), (dict(move=(9, 0), focus="x"), "focus"), (dict(move=(9, 0), ease=["in"]), "ease"), (dict(move=(9, 0), plate=""), "plate"),
+                        (dict(move=(9, 0), picture=3), "picture"), (dict(move=(9, 0), zoom=1), "zoom"), ((90, 0), "dict"), (dict(), "nothing moves"), (dict(move=(9, 0), plate="key:none"), "missing"),
+                        (dict(move=(9, 0), picture="."), "missing")):
+            said = self.go("s01", s01=o)
+            self.assertIn(word, said, o)
+            self.assertEqual(self.work, [], o)
+            self.shown()
+        self.assertIn("CAMERA s01 3 frames", self.go("s01", s01=dict(move=(40, 0), plate=None, focus=None)))
+
+    def test_a_render_that_fails_keeps_the_frames(self):
+        self.go("s01", s01=dict(move=(40, 0)))
+        with mock.patch.object(camera, "ProcessPoolExecutor", side_effect=OSError("no memory")), self.assertRaises(OSError):
+            self.go("s01", s01=dict(move=(60, 0)))
+        self.shown()
+
+    def test_everything_is_checked_before_the_card_works(self):
+        ok = dict(move=(40, 0))
+        self.assertIn("s02", self.go("s01", "s02", s01=ok, s02=dict(move=(40, 0), ease="x")))
+        self.assertEqual(self.work, [])
+        self.colour(self.w / "key/s09.png", (0, 0, 0))
+        self.assertIn("timeline.json", self.go("s01", "s09", s01=ok, s09=ok))
+        self.assertEqual(self.work, [])
+
+    def test_missing_model_names_the_command(self):
+        for f, s in (("geometry_estimation/depth_anything_3_mono_large.safetensors", "camera"), ("upscale_models/RealESRGAN_x4plus_anime_6B.pth", "finish")):
+            (self.models / f).unlink()
+            said = self.go("s01", s01=dict(move=(40, 0)))
+            self.assertIn("setup.py models --root", said)
+            self.assertIn(s, said.split("--sets")[1])
+            self.assertEqual(self.work, [])
+
+    def test_other_proportions(self):
+        self.colour(self.w / "key/s01.png", (0, 200, 0), (900, 1600))
+        self.assertIn("only the middle 32% of its height", self.go("look", "s01", s01=dict(move=(40, 0))))
+        self.colour(self.w / "key/bg.png", (0, 0, 200))
+        self.assertIn("different proportions", self.go("s01", s01=dict(move=(40, 0), plate="key:bg")))
+
+    def test_tables_for_the_video_model_are_named(self):
+        self.effects.SKIP, self.effects.HOLD, self.effects.SPAN = {"s01": 4}, {"s01": 2, "s02": 2}, {}
+        self.assertIn("take s01 out of SKIP and HOLD", self.go("s01", s01=dict(move=(40, 0))))
+        self.effects.SKIP = self.effects.HOLD = {}
+        self.assertNotIn("NOTE", self.go("s01", s01=dict(move=(40, 0))))
 
 
 class Lips(unittest.TestCase):

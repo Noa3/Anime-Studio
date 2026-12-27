@@ -13,6 +13,7 @@
   sound                               music, effects and mix
   cut OUT.mp4 [sub=de] [stills=DIR@20,300]
   rig build NAME PICTURE LAYERS | rig look NAME | rig SHOT   figure in layers: talks, listens, blinks without the video model
+  camera SHOT | camera look SHOT      camera move through a still: near passes far, without the video model
   clip SHOT FILE | song NAME FILE     material from Blender, Manim, p5.js, own music
   watch FILM.mp4 | watch raw TAG      contact sheets for the eyes
   measure [FILM.mp4]                  numbers                             flash FILM.mp4: only the flash check
@@ -30,7 +31,7 @@ import sys
 from studio_env import ENV, HERE, ROOT, die_together, timeline
 
 TOOL = {"key": ["jobs.py", "key"], "pick": ["jobs.py", "pick"], "move": ["jobs.py", "move"], "musicgen": ["music.py", "gen"], "sound": ["music.py", "mix"], "finish": ["finish.py"],
-        "gfx": ["gfx.py"], "voices": ["voices.py"], "look": ["look.py"], "cut": ["cut.py"], "watch": ["watch.py"], "measure": ["measure.py"], "flash": ["flash.py"], "rig": ["rig.py"], "run": ["run.py"], "sheet": ["sheet.py"], "mix": ["mix.py"],
+        "gfx": ["gfx.py"], "voices": ["voices.py"], "look": ["look.py"], "cut": ["cut.py"], "watch": ["watch.py"], "measure": ["measure.py"], "flash": ["flash.py"], "rig": ["rig.py"], "camera": ["camera.py"], "run": ["run.py"], "sheet": ["sheet.py"], "mix": ["mix.py"],
         "clip": ["clip.py", "clip"], "song": ["clip.py", "song"]}
 
 

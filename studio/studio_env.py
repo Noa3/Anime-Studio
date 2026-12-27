@@ -128,6 +128,25 @@ if os.environ.get("ANIME_PROJECT"):
         sys.path.insert(1, str(P))
 
 
+def model_missing(*need):
+    """need: (file below a model folder, its set in setup.py). Ends with the command that loads what is not there."""
+    sets = sorted({s for f, s in need if not any((Path(m) / f).exists() for m in MODELS)})
+    if sets:
+        files = ", ".join(f for f, s in need if s in sets)
+        sys.exit(f"model missing: {files}\nIn the folder of the kit: python3 setup.py models --root {ROOT} --sets {','.join(sets)}")
+
+
+def cut_note(sid, *names):
+    """The frames of this shot fit exactly. Says so when a table in effects.py that was meant for the video model still changes them."""
+    try:
+        import effects
+    except ImportError:
+        return
+    left = [n for n in names if sid in (getattr(effects, n, None) or {})]
+    if left:
+        print(f"NOTE: take {sid} out of {' and '.join(left)} in effects.py, otherwise the cut drops, stretches or holds these frames")
+
+
 def options(args):
     """['a.json', 'only=s01'] -> (['a.json'], {'only': 's01'})"""
     return [a for a in args if "=" not in a], dict(a.split("=", 1) for a in args if "=" in a)

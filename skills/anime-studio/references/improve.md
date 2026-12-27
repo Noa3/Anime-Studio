@@ -35,6 +35,8 @@ For a finished or half-finished film, own or generated elsewhere. Watch first, t
 | Mouth is wrong | realistic lip sync on three lines of a mouth | [acting](craft.md#4-acting): avoid, simplify, [rig](rigged-figures.md) for close-ups, then InfiniteTalk |
 | Face swims in a calm close-up | the video model redraws it in every frame | [rig](rigged-figures.md) the figure: the drawing stays, only its parts move |
 | Talking figure looks like a puppet | everything moves at once, on ones, blinks without reason | eyes first, then head, then body; `HOLD` 3; cut to the listener |
+| Slide show, "zoom into a picture" | everything grows alike, no depth | [`camera`](pictures-and-motion.md#camera-through-a-still) with a plate, and something that moves by itself |
+| Double, half transparent edges in fast motion | frames blended or made by `minterpolate` | RIFE on the raw footage, [timing](craft.md#3-timing-of-the-drawings) |
 | Seems to stop | complete still without a reason | blink, hair, dust, slow push. A freeze is fine if something led to it |
 | Bands in the sky | 8 bit, dark, flat | `grain(im, f, 4)` last |
 | Jerks at 48 or 60 fps | interpolation over held drawings | go back to 24 |

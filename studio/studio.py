@@ -8,6 +8,7 @@ jobs.json is a list. Common keys: label, kind, prompt, seed, out (folder, or fil
   edit    picture from 1 to 3 references, Qwen-Image-Edit 2511.   refs=[...], width, height, fast=true (4 steps with the Lightning LoRA) or steps=30 cfg=3
   shot    start frame (and end frame) to video, AniSora V3.2 (anime) or model="wan" (needs the optional Wan models).   first, last, width, height, length=4n+1, steps=8
   smooth  RIFE frame interpolation of a folder.      src, times=3, keep=2 keeps every 2nd frame (16 fps * 3 / 2 = 24 fps)
+  depth   how near everything is, white = near.      src, resolution=1008 (Depth Anything 3 Mono Large)
   music   ACE-Step 1.5 XL turbo.                     tags, lyrics, language, dur, bpm, key, steps=8
 
 Settings come from studio.env (see studio_env.py): STUDIO_COMFY, STUDIO_PYTHON, STUDIO_MODELS (folders, only read, separated by a colon, on Windows by a semicolon), STUDIO_GPU, STUDIO_RESERVE_VRAM.
@@ -104,6 +105,11 @@ def graph(j, up):
         mod = [n("FrameInterpolationModelLoader", model_name=j.get("net", "rife_v4.26.safetensors")), 0]
         n("SaveImage", images=[n("FrameInterpolate", interp_model=mod, images=im, multiplier=j.get("times", 3)), 0], filename_prefix=prefix)
         return g
+    elif kind == "depth":
+        geo = [n("DA3Inference", da3_model=[n("LoadDA3Model", model_name="depth_anything_3_mono_large.safetensors", weight_dtype="default"), 0], image=image(j["src"]),
+                 resolution=j.get("resolution", 1008), resize_method="upper_bound_resize", mode="mono"), 0]
+        n("SaveImage", images=[n("DA3Render", da3_geometry=geo, **{"output": "depth", "output.normalization": "v2_style", "output.apply_sky_clip": False}), 0], filename_prefix=prefix)
+        return g
     elif kind == "music":
         model = [n("ModelSamplingAuraFlow", model=[n("UNETLoader", unet_name="acestep_v1.5_xl_turbo_bf16.safetensors", weight_dtype="default"), 0], shift=3.0), 0]
         ck = n("CheckpointLoaderSimple", ckpt_name="ace_step_1.5_turbo_aio.safetensors")                                        # only its text encoder and VAE are used
@@ -130,7 +136,7 @@ class Server:
         for p in ("input", "output", "temp", "user"):
             (RUN / p).mkdir(parents=True, exist_ok=True)
         yml = RUN / "models.yaml"
-        kinds = ("checkpoints", "diffusion_models", "text_encoders", "vae", "loras", "upscale_models", "frame_interpolation")
+        kinds = ("checkpoints", "diffusion_models", "text_encoders", "vae", "loras", "upscale_models", "frame_interpolation", "geometry_estimation")
         yml.write_text("".join(f"m{i}:\n  base_path: {json.dumps(b)}\n" + "".join(f"  {k}: {k}\n" for k in kinds) for i, b in enumerate(MODELS)), encoding="utf-8")
         if not self.port:
             with socket.socket() as s:

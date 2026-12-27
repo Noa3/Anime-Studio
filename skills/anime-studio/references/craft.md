@@ -42,6 +42,10 @@ What professional anime does and how to get it in this studio. Read it before th
   model itself made would stutter: ask for "static camera" and move the camera in `extra`.
 - Do not interpolate finished anime to 48 or 60 fps. Between two equal drawings there is no movement, so it goes hold, jump, hold; smears and mouths turn to mush; the timing is lost [K]. If a
   platform or a client wants 48 fps, repeat frames. RIFE in `finish` is something else: it brings raw 16 fps footage to the 24 of the film before the timing is set.
+- For raw footage take RIFE and not `minterpolate` of ffmpeg. Test with 66 frames of our own AniSora shots, every second one left out and drawn again: RIFE 4.26 was closer to the true frame in all 66 by LPIPS, a measure
+  of visible difference (0.038 against 0.046). In a fast dive RIFE kept 91 % of the line strength, `minterpolate` 74 %, with double, half transparent hair. Pixel measures say the opposite: SSIM puts `minterpolate` slightly ahead (0.75 against 0.74) and, on
+  average, a plain blend of two frames ahead of both, because blur costs them little. So look at the frames.
+  Interpolate shot by shot, never across a cut.
 
 ## 4. Acting
 
@@ -82,7 +86,7 @@ What professional anime does and how to get it in this studio. Read it before th
 - The same recipe in all shots of a scene. Too much makes the picture muddy and hides the drawing [Q].
 - Postcard memory: at the emotional peak the picture freezes into a painting (Osamu Dezaki's trademark [R]). Key picture, then the edit model: "repaint as a pastel drawing with visible strokes, same
   pose". Once per film.
-- Depth from a still: at least three layers, the near one moves fastest, constant ratio [S].
+- Depth from a still: at least three layers, the near one moves fastest, constant ratio [S]. [`camera`](pictures-and-motion.md#camera-through-a-still) does it with the depth of every pixel.
 
 ## 7. Sound
 

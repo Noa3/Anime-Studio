@@ -8,7 +8,7 @@ Linux x86_64 or Windows 10/11 x64, Python 3.9+. Windows without Python: setup.cm
 
 options
   --link DIR        folder with existing ComfyUI models (repeatable). Files with the right name, size and SHA-256 are linked instead of downloaded; DIR is only read
-  --sets a,b        models: pictures (46 GB), motion (37 GB), music (20 GB), finish (small). Default: all of them
+  --sets a,b        models: pictures (46 GB), motion (37 GB), music (20 GB), camera (1.3 GB), finish (small). Default: all of them
   --hermes-home D   Hermes home or profile folder that gets the skill. Default: $HERMES_HOME. Repeat the step skill for each profile
   --gpu / --gpu2    UUIDs from "nvidia-smi -L". Default: the card with the most memory, and a second one from 8 GB for upscaling
   --quick           test without the GPU part
@@ -201,7 +201,7 @@ def check(a):
     while not Path(where).exists():
         where = Path(where).parent
     free = shutil.disk_usage(where).free / 1e9
-    row(free > 160, "free disk space", "needed: about 103 GB for models, 12 GB for programs, up to 15 GB per film", f"{free:.0f} GB at {where}")
+    row(free > 160, "free disk space", "needed: about 105 GB for models, 12 GB for programs, up to 15 GB per film", f"{free:.0f} GB at {where}")
     row(bool(shutil.which("git")), "git", "not needed, ComfyUI is then loaded as a zip")
     if WIN:
         row(all((Path(os.environ["SYSTEMROOT"]) / "System32" / n).exists() for n in ("vcruntime140_1.dll", "msvcp140.dll")) or None, "Visual C++ runtime",
@@ -513,14 +513,19 @@ def test(a):
         return
     jobs = r / "work" / name / "jobs_test.json"
     w = r / "work" / name
+    m = next(m["file"] for m in json.loads((KIT / "models.json").read_text(encoding="utf-8")) if m["set"] == "camera")
+    depth = any((Path(d.replace("$ROOT", str(r))) / m).exists() for d in read_env(r)["STUDIO_MODELS"].split(os.pathsep) if d)
+    if not depth:
+        say("left out: depth for the command camera, its model is not installed (step models --sets camera)")
     jobs.write_text(json.dumps([
         dict(label="t_still", kind="still", seed=3, width=832, height=464, out=str(w / "test/still.png"), prompt="Anime screenshot, a girl with short blue hair on a roof at sunset, wind, cel shading. No text."),
         dict(label="t_edit", kind="edit", fast=True, seed=1, width=832, height=464, refs=[str(w / "test/still.png")], out=str(w / "test/edit.png"), prompt="The girl from image 1 laughs with closed eyes, close-up. Anime, cel shading. No text."),
         dict(label="t_shot", kind="shot", seed=1, width=832, height=464, length=17, first=str(w / "test/still.png"), out=str(w / "test/shot"), prompt="Japanese TV anime. Her hair blows in the wind, she turns her head. aesthetic score: 5.5. motion score: 3.0. There is no text in the video."),
         dict(label="t_smooth", kind="smooth", src=str(w / "test/shot"), out=str(w / "test/smooth"), times=3, keep=2),
+        *[dict(label="t_depth", kind="depth", src=str(w / "test/still.png"), out=str(w / "test/depth.png"))] * depth,
         dict(label="t_music", kind="music", seed=1, dur=10, bpm=160, key="D minor", tags="anime opening, rock band, 160 bpm, instrumental", out=str(w / "test/music.flac"))]))
     sh([*an, name, "run", jobs])
-    sh([*an, name, "sheet", w / "test/sheet.jpg", "3", "460", w / "test/still.png", w / "test/edit.png", f"{w / 'test/shot'}@0", f"{w / 'test/shot'}@8", f"{w / 'test/shot'}@16", f"{w / 'test/smooth'}@20"])
+    sh([*an, name, "sheet", w / "test/sheet.jpg", "3", "460", w / "test/still.png", w / "test/edit.png", f"{w / 'test/shot'}@0", f"{w / 'test/shot'}@8", f"{w / 'test/shot'}@16", f"{w / 'test/smooth'}@20", *[w / "test/depth.png"] * depth])
     say("GPU test done. LOOK at", w / "test/sheet.jpg")
 
 

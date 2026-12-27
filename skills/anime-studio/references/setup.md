@@ -7,8 +7,8 @@ The programs are in the repository https://github.com/Noa3/Anime-Studio, this sk
     python3 setup.py check
     python3 setup.py all --root /path/with/160GB --hermes-home "$HERMES_HOME" [--link /path/to/ComfyUI/models]
 
-`check` changes nothing. `all` downloads up to 103 GB, so ask the user first. `python3 setup.py test --root ROOT --quick` makes a small film without a graphics card.
-Update: `git pull`, then the steps `base`, `rig` and `skill`. A second Hermes profile: the step `skill` again with its folder as `--hermes-home`. Your notes in `references/this-machine.md` stay.
+`check` changes nothing. `all` downloads up to 105 GB, so ask the user first. `python3 setup.py test --root ROOT --quick` makes a small film without a graphics card.
+Update: `git pull`, then the steps `base`, `rig`, `models --sets camera` (1.3 GB, for `camera`) and `skill`. A second Hermes profile: the step `skill` again with its folder as `--hermes-home`. Your notes in `references/this-machine.md` stay.
 
 Windows: `setup.cmd` instead of `python3 setup.py`, everything behind it is the same.
 
@@ -19,7 +19,7 @@ Windows: `setup.cmd` instead of `python3 setup.py`, everything behind it is the 
 | System | Linux x86_64 (CachyOS) | Windows 11 x64: see "Windows" below. WSL2 and other distributions are not tested, macOS does not work |
 | Card | RTX 5090, 32 GB | ComfyUI moves parts of the models into main memory when the card is too small. See the measured values below |
 | Memory | 124 GB | 64 GB should do because the two motion models are read from disk one after the other; not tested |
-| Disk | 103 GB models, about 12 GB programs, up to 15 GB working files per film | leave out sets with `--sets` |
+| Disk | 105 GB models, about 12 GB programs, up to 15 GB working files per film | leave out sets with `--sets` |
 
 What works without an NVIDIA card: graphics, voices, shots of a finished rig, effects, mix, cut. Pictures, motion, music and the layers for a new rig do not.
 
@@ -30,6 +30,7 @@ What works without an NVIDIA card: graphics, voices, shots of a finished rig, ef
 | New picture (Z-Image), 1664x928 | 6 s | 22 to 24 s, the first one 79 s |
 | Edited picture (Qwen-Image-Edit, 4 steps), 1664x928 | 6 to 13 s | 17 s, the first one 105 s |
 | Motion (AniSora), 1280x720, 33 / 45 / 57 frames | 85 / 125 / 175 s | not measured. A small one, 832x464 with 17 frames: 108 s |
+| Depth of a picture for `camera` | 1 to 2 s on an RTX 3080 with 10 GB | not measured |
 | Music, 14 s | about 5 s | 5 s, the first one 62 s |
 
 With less than about 3 GB free the jobs end with OUT OF MEMORY. Loading a model for the first time adds one to two minutes. A 54 s film took about 57 minutes of pure motion rendering for 29 shots.
