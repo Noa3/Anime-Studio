@@ -22,13 +22,14 @@
 Every command explains itself with: anime PROJECT COMMAND help
 Long commands (key, move, musicgen, finish) belong into the background with a notification; their log lies in ROOT/work/PROJECT/jobs_*.log.
 """
+import errno
 import os
 import re
 import shutil
 import subprocess
 import sys
 
-from studio_env import ENV, HERE, ROOT, die_together, timeline
+from studio_env import ENV, HERE, ROOT, SANDBOX, die_together, timeline
 
 TOOL = {"key": ["jobs.py", "key"], "pick": ["jobs.py", "pick"], "move": ["jobs.py", "move"], "musicgen": ["music.py", "gen"], "sound": ["music.py", "mix"], "finish": ["finish.py"],
         "gfx": ["gfx.py"], "voices": ["voices.py"], "look": ["look.py"], "cut": ["cut.py"], "watch": ["watch.py"], "measure": ["measure.py"], "flash": ["flash.py"], "rig": ["rig.py"], "camera": ["camera.py"], "run": ["run.py"], "sheet": ["sheet.py"], "mix": ["mix.py"],
@@ -74,6 +75,15 @@ def main():
     if a[2:] == ["help"]:
         print((HERE / script).read_text(encoding="utf-8").split('"""')[1])
         return
+    try:
+        (ROOT / "work").mkdir(exist_ok=True)
+        locked = not os.access(ROOT / "work", os.W_OK)
+    except OSError as e:
+        if e.errno not in (errno.EROFS, errno.EACCES, errno.EPERM):
+            raise
+        locked = True
+    if locked:
+        sys.exit(f"{ROOT} is read only here. {SANDBOX}")
     env = dict(os.environ, ANIME_PROJECT=str(d), ANIME_STUDIO_HOME=str(ROOT), PYTHONPATH=os.pathsep.join((str(HERE), str(d))), PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1",
                PATH=os.pathsep.join((str(ROOT / "bin"), os.environ["PATH"])))
     sys.stdout.flush()

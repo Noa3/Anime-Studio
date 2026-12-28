@@ -9,6 +9,7 @@ import contextlib
 import json
 import os
 import shutil
+import socket
 import sys
 import time
 from pathlib import Path
@@ -49,6 +50,23 @@ def gpu_lock(gpu):
             import fcntl
             fcntl.flock(f, fcntl.LOCK_EX)
         yield
+
+
+def card_env(gpu):
+    """Environment for a program that uses this card: a UUID of an NVIDIA card, mps (Apple chip) or cpu."""
+    return dict(os.environ, CUDA_DEVICE_ORDER="PCI_BUS_ID", CUDA_VISIBLE_DEVICES="" if gpu in ("cpu", "mps") else gpu, STUDIO_DEVICE=gpu if gpu in ("cpu", "mps") else "cuda", PYTORCH_ENABLE_MPS_FALLBACK="1")
+
+
+SANDBOX = "If an agent runs this in a sandbox: run it outside, after asking the user. See references/setup.md of the skill, Agents"
+
+
+def free_port():
+    try:
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            return s.getsockname()[1]
+    except PermissionError as e:
+        sys.exit(f"no local server allowed here ({e}). {SANDBOX}")
 
 
 def there(p):

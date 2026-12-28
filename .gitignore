@@ -3,3 +3,5 @@ __pycache__/
 # notes about one machine, written by setup.py
 this-machine.md
 studio.env
+# older copies of the skill, moved aside by setup.py
+old-skills/

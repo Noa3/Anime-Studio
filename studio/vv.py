@@ -2,14 +2,13 @@
 import atexit
 import json
 import os
-import socket
 import subprocess
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
-from studio_env import ROOT, WIN, own_home
+from studio_env import ROOT, WIN, free_port, own_home
 
 DIR = ROOT / "tools/voicevox"
 _op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -23,9 +22,7 @@ def start():
     exe = next(DIR.glob("engine/**/run.exe" if WIN else "engine/**/run"), None)
     if not exe:
         raise SystemExit("VOICEVOX is not installed: setup.py voicevox")
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
+    port = free_port()
     env = dict(os.environ, **own_home(DIR / "user"))
     p = subprocess.Popen([str(exe), "--host", "127.0.0.1", "--port", str(port), "--cpu_num_threads", str(min(8, os.cpu_count() or 4))], cwd=exe.parent, env=env,
                          stdout=(DIR / "engine.log").open("w"), stderr=subprocess.STDOUT)

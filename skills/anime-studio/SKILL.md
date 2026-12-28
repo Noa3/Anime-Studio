@@ -1,11 +1,11 @@
 ---
 name: anime-studio
 description: Use when making or improving anime. Local kit and craft.
-version: 3.3.0
-author: Noa3
 license: MIT
-platforms: [linux, windows]
+compatibility: Linux, Windows 10 and 11, macOS 14 or newer on Apple chips. Drawing and animating with the local models needs an NVIDIA card. The craft pages need nothing.
 metadata:
+  author: Noa3
+  version: "3.4.0"
   hermes:
     tags: [anime, video, comfyui, anisora, wan, qwen-image-edit, hyperframes, voicevox, ace-step, storyboard, live2d, iki]
     homepage: https://github.com/Noa3/Anime-Studio
@@ -20,7 +20,10 @@ sound, and how to repair an anime that does not work yet.
 **Read [this machine](references/this-machine.md) first**: it names ROOT, the cards and local rules, which go before the rules here. If the file is missing, the studio is not installed:
 [setup](references/setup.md). The craft pages help without it.
 
-On Windows the command is `ROOT/anime.cmd` in PowerShell and cmd, and `ROOT/anime` in Git Bash. Write paths with forward slashes.
+- **Windows**: the command is `ROOT/anime.cmd` in PowerShell and cmd, and `ROOT/anime` in Git Bash. Write paths with forward slashes.
+- **No NVIDIA card, or a Mac**: `key`, `move`, `musicgen` and See-through are out, so a new rig needs layers drawn by hand. Take drawn or painted pictures of the user (or of a service he chooses) into `ref/` and `plates/`, move them with `camera` and finished rigs,
+  bring other footage in with `clip` and `song`. Titles, voices, effects, cut and all checks work. Say this before planning the film. [What works where](references/setup.md#what-works-where)
+- **"No local server allowed", or the card is not visible**: your commands run in a sandbox. Ask the user, then run `ROOT/anime` outside of it: [agents](references/setup.md#agents).
 
 ## When to Use
 
@@ -87,7 +90,7 @@ On Windows the command is `ROOT/anime.cmd` in PowerShell and cmd, and `ROOT/anim
     Let a subagent that did not work on the film look first, and choose between two takes with [`watch blind`](references/improve.md#which-take-is-better).
 12. **Deliver** the MP4 and a picture overview in the reply, credit lines in `out/CREDITS.txt`, and say what was only measured and not heard.
 
-GPU commands (`key`, `move`, `musicgen`, `finish`, and `camera` for a minute or two) run for minutes to hours: start them in the background with a notification and work on something else. The log is
+GPU commands (`key`, `move`, `musicgen`, `finish`, and `camera` for a minute or two) run for minutes to hours, longer than your shell tool may wait: start them in the background and work on something else. The log is
 `ROOT/work/NAME/jobs_*.log` and ends with `ALL DONE n of n`.
 
 ## Pitfalls

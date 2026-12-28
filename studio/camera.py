@@ -213,7 +213,7 @@ def stale(big, src):
 def prepare(files, W):
     """Enlarged pictures and depth maps in W/camera, made once. files: {name: source}"""
     from run import run, scope
-    from studio_env import ENV, HERE, ROOT, gpu_lock, model_missing
+    from studio_env import ENV, HERE, ROOT, card_env, gpu_lock, model_missing
     (W / "camera").mkdir(exist_ok=True)
     gpu, need = ENV.get("STUDIO_GPU2", ENV["STUDIO_GPU"]), []
     todo = {n: src for n, src in files.items() if stale(W / "camera" / f"{n}.png", src)}
@@ -229,7 +229,7 @@ def prepare(files, W):
             old.unlink(missing_ok=True)
         with gpu_lock(gpu):
             subprocess.run(scope() + [ENV["STUDIO_PYTHON"], str(HERE / "upscale.py"), src, str(big), f"size={BIG[0]}x{BIG[1]}", "net=still"], check=True, cwd=ROOT,
-                           env=dict(os.environ, CUDA_DEVICE_ORDER="PCI_BUS_ID", CUDA_VISIBLE_DEVICES="" if gpu == "cpu" else gpu))
+                           env=card_env(gpu))
         big.with_suffix(".sha1").write_text(hashlib.sha1(Path(src).read_bytes()).hexdigest())
     if flat:
         f = W / "jobs_camera.json"

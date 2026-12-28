@@ -1,0 +1,82 @@
+# Installs the whole studio on Windows, macOS and Linux the way a user without a graphics card does, makes a small film with it and runs the tests.
+name: Platforms
+
+on:
+  push:
+    paths: ['setup.*', 'studio/**', 'template/**', 'tests/**', 'locks/**', 'models.json', 'skills/anime-studio/SKILL.md', '.github/workflows/platforms.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platforms-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  studio:
+    strategy:
+      fail-fast: false # one failing system must not hide the others
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash # Git Bash on Windows
+    env:
+      SETUP: ${{ matrix.os == 'windows-latest' && './setup.cmd' || 'python3 setup.py' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup tests with the Python a user has
+        run: |
+          case "$RUNNER_OS" in macOS) P=/usr/bin/python3 ;; Windows) P=python ;; *) P=python3 ;; esac
+          "$P" --version
+          "$P" -B tests/test_setup.py -v
+
+      - name: Check
+        run: $SETUP check
+
+      - name: Install everything and make the small film
+        timeout-minutes: 40
+        run: $SETUP all --root "$HOME/AnimeStudio" --agent claude --agent codex 2>&1 | tee install.log
+
+      - name: Commands as a user types them
+        run: |
+          S="$HOME/AnimeStudio"; W="$S/work/selftest"
+          mkdir -p "$W/raw/ci/s01"; for k in 0 1 2; do cp "$W/up/s01/f_00${k}9.png" "$W/raw/ci/s01/f_000$k.png"; done
+          "$S/anime" selftest finish ci s01
+          test "$(ls "$W/up/s01" | grep -c png)" = 4 # three frames, two new ones between each pair, every second one kept
+          "$S/anime" selftest flash "$W/film.mp4"
+          "$S/anime" selftest watch "$W/film.mp4"
+          if [ "$RUNNER_OS" = Windows ]; then powershell -Command "& \"$(cygpath -w "$S/anime.cmd")\" selftest info; exit \$LASTEXITCODE"; fi
+          if [ "$RUNNER_OS" = macOS ]; then
+            "$S/bin/ffmpeg" -v error -y -f lavfi -i sine=440:d=2 tone.wav
+            "$S/bin/rubberband" -3 -q -t 1.1 -p 0 tone.wav longer.wav
+            "$S/bin/ffprobe" -v error -show_entries format=duration -of csv=p=0 longer.wav | grep '^2[.]2'
+          fi
+
+      - name: Tests
+        if: always()
+        run: |
+          export PATH="$HOME/AnimeStudio/bin:$PATH"
+          PY="$HOME/AnimeStudio/venv/tools/bin/python"; [ -x "$PY" ] || PY="$HOME/AnimeStudio/venv/tools/Scripts/python.exe"
+          "$PY" -X utf8 -W ignore -B tests/test_studio.py
+
+      - name: Sizes and logs
+        if: always()
+        run: |
+          du -sh "$HOME"/AnimeStudio/* 2>/dev/null || true
+          mkdir -p out; cp install.log out/ || true
+          cp "$HOME"/AnimeStudio/work/selftest/{film.mp4,test/sheet.jpg,*.log} "$HOME"/AnimeStudio/tools/voicevox/engine.log out/ 2>/dev/null || true
+          cp "$HOME"/AnimeStudio/work/_server/*/server-*.log out/ 2>/dev/null || true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: film-${{ runner.os }}
+          path: out
+          retention-days: 7

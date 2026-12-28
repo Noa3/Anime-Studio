@@ -18,7 +18,6 @@ import json
 import os
 import shutil
 import signal
-import socket
 import subprocess
 import sys
 import time
@@ -26,12 +25,11 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from studio_env import ENV, MODELS, ROOT, WIN, gpu_lock, own_home
+from studio_env import ENV, MODELS, ROOT, WIN, card_env, free_port, gpu_lock, own_home
 
 APP = Path(ENV["STUDIO_COMFY"])
 PY = ENV["STUDIO_PYTHON"]
 GPU = ENV["STUDIO_GPU"]
-RUN = ROOT / "work/_server" / str(GPU)
 
 WAN_NEG = "色调艳丽，过曝，静态，细节模糊不清，字幕，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，三条腿"
 VIDEO = {"anisora": ("Wan2_2-I2V_AniSoraV3_2_HIGH_14B_fp8_e4m3fn_scaled_KJ.safetensors", "Wan2_2-I2V_AniSoraV3_2_LOW_14B_fp8_e4m3fn_scaled_KJ.safetensors", None),
@@ -127,32 +125,31 @@ def graph(j, up):
 
 
 class Server:
-    def __init__(self, port=0):
-        self.port = port
+    def __init__(self, port=0, gpu=GPU):
+        self.port, self.gpu, self.dir = port, gpu, ROOT / "work/_server" / str(gpu)
 
     def __enter__(self):
-        self.lock = gpu_lock(GPU)
+        self.lock = gpu_lock(self.gpu)
         self.lock.__enter__()
         for p in ("input", "output", "temp", "user"):
-            (RUN / p).mkdir(parents=True, exist_ok=True)
-        yml = RUN / "models.yaml"
+            (self.dir / p).mkdir(parents=True, exist_ok=True)
+        yml = self.dir / "models.yaml"
         kinds = ("checkpoints", "diffusion_models", "text_encoders", "vae", "loras", "upscale_models", "frame_interpolation", "geometry_estimation")
         yml.write_text("".join(f"m{i}:\n  base_path: {json.dumps(b)}\n" + "".join(f"  {k}: {k}\n" for k in kinds) for i, b in enumerate(MODELS)), encoding="utf-8")
         if not self.port:
-            with socket.socket() as s:
-                s.bind(("127.0.0.1", 0))
-                self.port = s.getsockname()[1]
+            self.port = free_port()
         keep = ("PATH", "LANG", "LC_ALL") + (("SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "PATHEXT", "PROGRAMDATA", "PROGRAMFILES", "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE", "USERNAME") if WIN else ())
         env = {k: os.environ[k] for k in keep if k in os.environ}
-        env.update(own_home(RUN), PYTHONUTF8="1", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", CUDA_VISIBLE_DEVICES="" if GPU == "cpu" else GPU, OMP_NUM_THREADS="8", PYTHONDONTWRITEBYTECODE="1")
+        env.update(own_home(self.dir), PYTHONUTF8="1", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", OMP_NUM_THREADS="8", PYTHONDONTWRITEBYTECODE="1",
+                   **{k: v for k, v in card_env(self.gpu).items() if k in ("CUDA_DEVICE_ORDER", "CUDA_VISIBLE_DEVICES", "PYTORCH_ENABLE_MPS_FALLBACK")})
         cmd = [PY, "-u", str(APP / "main.py"), "--listen", "127.0.0.1", "--port", str(self.port), "--disable-all-custom-nodes", "--disable-api-nodes", "--disable-auto-launch",
-               "--disable-metadata", "--preview-method", "none", "--reserve-vram", ENV.get("STUDIO_RESERVE_VRAM", "1.5"), "--base-directory", str(RUN), "--database-url", f"sqlite:///{(RUN / 'local.db').as_posix()}",
-               "--input-directory", str(RUN / "input"), "--output-directory", str(RUN / "output"), "--temp-directory", str(RUN / "temp"), "--user-directory", str(RUN / "user"),
+               "--disable-metadata", "--preview-method", "none", "--reserve-vram", ENV.get("STUDIO_RESERVE_VRAM", "1.5"), "--base-directory", str(self.dir), "--database-url", f"sqlite:///{(self.dir / 'local.db').as_posix()}",
+               "--input-directory", str(self.dir / "input"), "--output-directory", str(self.dir / "output"), "--temp-directory", str(self.dir / "temp"), "--user-directory", str(self.dir / "user"),
                "--extra-model-paths-config", str(yml)]
-        if GPU == "cpu":                                                         # only good for smooth and for tests, hundreds of times slower for everything else
+        if self.gpu == "cpu":                                                    # only good for smooth and for tests, hundreds of times slower for everything else
             cmd.append("--cpu")
-        self.log = RUN / f"server-{int(time.time())}.log"
-        self.proc = subprocess.Popen(cmd, env=env, cwd=RUN, stdout=self.log.open("w"), stderr=subprocess.STDOUT)
+        self.log = self.dir / f"server-{int(time.time())}.log"
+        self.proc = subprocess.Popen(cmd, env=env, cwd=self.dir, stdout=self.log.open("w"), stderr=subprocess.STDOUT)
         self.op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         end = time.monotonic() + 900                                            # the first start on Windows is slow, every file gets scanned
         while True:
@@ -165,7 +162,7 @@ class Server:
                 time.sleep(1)
         free = d["vram_free"] / 1e9
         print("server", d["name"], "free GB", round(free, 1), "log", self.log, flush=True)
-        if free < 8 and GPU != "cpu":
+        if free < 8 and self.gpu not in ("cpu", "mps"):
             print(f"server WARNING only {free:.1f} GB free, other programs use this card. Below about 5 GB jobs are slow, below about 3 GB they fail", flush=True)
         return self
 
@@ -177,7 +174,7 @@ class Server:
             except subprocess.TimeoutExpired:
                 self.proc.kill()
         for p in ("input", "output", "temp"):                                    # copies of references and finished files, no longer needed
-            shutil.rmtree(RUN / p, ignore_errors=True)
+            shutil.rmtree(self.dir / p, ignore_errors=True)
         self.lock.__exit__(None, None, None)
 
     def call(self, path, data=None):
@@ -192,12 +189,12 @@ class Server:
         p = Path(path)
         st = p.stat()
         name = hashlib.sha1(f"{p.resolve()} {st.st_mtime_ns} {st.st_size}".encode()).hexdigest()[:14] + "_" + p.name
-        if not (RUN / "input" / name).exists():
-            shutil.copyfile(p, RUN / "input" / name)
+        if not (self.dir / "input" / name).exists():
+            shutil.copyfile(p, self.dir / "input" / name)
         return name
 
     def run(self, j, limit=5400):
-        shutil.rmtree(RUN / "output" / j["label"], ignore_errors=True)
+        shutil.rmtree(self.dir / "output" / j["label"], ignore_errors=True)
         t0 = time.monotonic()
         r = self.call("prompt", {"prompt": graph(j, self.upload)})
         if r.get("node_errors"):
@@ -217,7 +214,7 @@ class Server:
             if "OutOfMemory" in str(e.get("exception_type")) or "out of memory" in why.lower() or "vram grow" in why.lower():
                 why = "OUT OF MEMORY on the card. Close other programs or wait for them, then repeat; smaller size or a higher STUDIO_RESERVE_VRAM also helps. " + why
             raise RuntimeError(f"{e.get('node_type', '')} {e.get('exception_type', '')}: {why} (whole text in {self.log})")
-        files = sorted(f for f in (RUN / "output" / j["label"]).iterdir() if f.suffix in (".png", ".flac"))
+        files = sorted(f for f in (self.dir / "output" / j["label"]).iterdir() if f.suffix in (".png", ".flac"))
         sec, out = round(time.monotonic() - t0, 1), Path(j["out"])
         if out.suffix in (".png", ".flac"):
             out.parent.mkdir(parents=True, exist_ok=True)
@@ -232,21 +229,29 @@ class Server:
         print("OK", j["label"], len(files), "files", sec, "s", flush=True)
 
 
+def split(jobs, gpu):
+    """-> [(card, its jobs)]. RIFE uses a function that PyTorch does not have on an Apple chip (grid_sample with border), so the processor does it there."""
+    if gpu != "mps":
+        return [(gpu, jobs)]
+    return [(g, part) for g, part in (("mps", [j for j in jobs if j["kind"] != "smooth"]), ("cpu", [j for j in jobs if j["kind"] == "smooth"])) if part]
+
+
 def main():
     jobs = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     opt = dict(a.split("=", 1) for a in sys.argv[2:])
     if "only" in opt:
         jobs = [j for j in jobs if j["label"] in opt["only"].split(",")]
     bad = 0
-    with Server(int(opt.get("port", 0))) as s:
-        for j in jobs:
-            try:
-                s.run(j)
-            except (RuntimeError, TimeoutError) as e:
-                bad += 1
-                print("FAILED", j["label"], str(e)[:2500], flush=True)
-                if s.proc.poll() is not None:
-                    raise
+    for gpu, part in split(jobs, GPU):
+        with Server(int(opt.get("port", 0)), gpu) as s:
+            for j in part:
+                try:
+                    s.run(j)
+                except (RuntimeError, TimeoutError) as e:
+                    bad += 1
+                    print("FAILED", j["label"], str(e)[:2500], flush=True)
+                    if s.proc.poll() is not None:
+                        raise
     print("ALL DONE", len(jobs) - bad, "of", len(jobs), flush=True)
     sys.exit(1 if bad else 0)
 
