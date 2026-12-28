@@ -1,7 +1,7 @@
 ---
 name: anime-studio
 description: Use when making or improving anime. Local kit and craft.
-version: 3.2.0
+version: 3.3.0
 author: Noa3
 license: MIT
 platforms: [linux, windows]
@@ -79,11 +79,12 @@ On Windows the command is `ROOT/anime.cmd` in PowerShell and cmd, and `ROOT/anim
    Calm dialogue close-ups do not need it: decide now which of them come from a [rig](references/rigged-figures.md) and leave those out of `MOVE`.
    The same for places and pauses, where a [camera through the still](references/pictures-and-motion.md#camera-through-a-still) is enough.
 7. **All shots** in one background run: `move tag=v1`. Meanwhile cut over the still key pictures: `cut out/rough.mp4` prints STILL ONLY for each missing shot.
-8. **Finish**: `finish v1`, repeats of weak shots with another tag: `move only=s08 tag=v2 seed=2`, `finish v2 s08`.
+8. **Finish**: `watch pairs v1` shows every shot at a glance, then `finish v1`, repeats of weak shots with another tag: `move only=s08 tag=v2 seed=2`, `finish v2 s08`.
 9. **Graphics** ([HyperFrames](references/game-graphics-hyperframes.md)) and **sound** ([voices, music, mix](references/voice-music-sound.md)).
 10. **Timing and light in the cut**, not in the model: `HOLD` puts drawings on twos, `grade` ties figure and background together, then impact frame, flash, shake, light ring, push, slash.
     All in `effects.py`, reasons in [craft](references/craft.md#3-timing-of-the-drawings).
 11. **Watch it.** `cut out/film.mp4`, `watch out/film.mp4`, look at every sheet and at single frames of faces and hands (`cut x stills=DIR@120,300`), `measure out/film.mp4`. Redo what is weak, in the order of [improve](references/improve.md).
+    Let a subagent that did not work on the film look first, and choose between two takes with [`watch blind`](references/improve.md#which-take-is-better).
 12. **Deliver** the MP4 and a picture overview in the reply, credit lines in `out/CREDITS.txt`, and say what was only measured and not heard.
 
 GPU commands (`key`, `move`, `musicgen`, `finish`, and `camera` for a minute or two) run for minutes to hours: start them in the background with a notification and work on something else. The log is
@@ -94,7 +95,7 @@ GPU commands (`key`, `move`, `musicgen`, `finish`, and `camera` for a minute or 
 - The full 30-step edit is not better than the 4-step one: it lost a hand and took 13 times as long. Spend the time on seeds.
 - Similes become objects. "A blade as thick as a house" drew a house. Describe size by what it covers in the picture.
 - A full-figure reference in an extreme close-up makes the model paste the whole figure into the face. Give it a crop and ask to redraw it.
-- Text in generated pictures is garbage. All writing comes from `gfx`.
+- Text in generated pictures and videos is garbage, and another video model does not change that. All writing comes from `gfx`, also over a finished shot.
 - A HUD bar centred at the top covers every face, because heads sit in the upper fifth of battle shots. Small, into a corner. Look at each overlay over the real picture:
   `gfx look s03`.
 - Sliding halves, shakes and pushes need reserve around the picture. Mirrored borders duplicated horns and moon; the functions in `cutfx.py` scale up first.
@@ -113,6 +114,7 @@ GPU commands (`key`, `move`, `musicgen`, `finish`, and `camera` for a minute or 
 - Never edit a shell script that is running or waiting: bash reads on at the old position. Stop it, change it, start it again.
 - Two processes on one card: the second ran out of memory. The commands hold a lock per card; do not start `studio.py` or `upscale.py` around them.
 - Check the licence of the WEIGHTS, not of the repository. HunyuanVideo (therefore FramePack too) gives no rights in the EU, the UK and South Korea, MiniMax H3 also none in the USA.
+  With H3 this holds for the finished film too: made in an allowed country, it still may not be shown in the others, so it is not for a worldwide channel without permission from MiniMax.
 - No voice of a real person, no imitation of an existing game, song or character.
 
 ## Verification

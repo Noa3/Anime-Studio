@@ -15,7 +15,7 @@
   rig build NAME PICTURE LAYERS | rig look NAME | rig SHOT   figure in layers: talks, listens, blinks without the video model
   camera SHOT | camera look SHOT      camera move through a still: near passes far, without the video model
   clip SHOT FILE | song NAME FILE     material from Blender, Manim, p5.js, own music
-  watch FILM.mp4 | watch raw TAG      contact sheets for the eyes
+  watch FILM.mp4 | watch raw TAG      contact sheets for the eyes         watch pairs TAG: all shots at a glance, watch blind TAG1 TAG2: which take is better
   measure [FILM.mp4]                  numbers                             flash FILM.mp4: only the flash check
   run JOBS.json                       own job list for studio.py          sheet OUT.jpg COLUMNS WIDTH files ...
 

@@ -4,7 +4,7 @@ For a finished or half-finished film, own or generated elsewhere. Watch first, t
 
 ## Order
 
-1. **Story and reads.** Watch the contact sheet without sound. Can somebody tell what happens? If not, no better model helps: cut, reorder, add a reaction shot.
+1. **Story and reads.** Watch the contact sheet without sound. Can somebody tell what happens? If not, no better model helps: cut, reorder, add a reaction shot. One gag carries a short, not an episode: change the format instead of stretching it.
 2. **Who is it?** Same face, hair, sides and clothes in all shots. A figure that changes ruins more than bad motion.
 3. **Timing.** Lengths, holds, pauses. Costs nothing, `timeline.json` and `effects.py`.
 4. **Light and colour** per scene, `grade`.
@@ -12,7 +12,7 @@ For a finished or half-finished film, own or generated elsewhere. Watch first, t
 6. **Single shots** again with new seeds, only those that still disturb.
 7. **Sharpness** last. An upscaler makes a wrong hand sharper.
 
-`watch FILM.mp4` for the sheets, `measure FILM.mp4` for numbers, `flash FILM.mp4` for flashes. For a film from elsewhere: `new NAME`, then `clip SHOT FILE at=SECONDS` for each shot.
+`watch FILM.mp4` for the sheets, `watch pairs TAG` for all raw shots at a glance, `measure FILM.mp4` for numbers, `flash FILM.mp4` for flashes. For a film from elsewhere: `new NAME`, then `clip SHOT FILE at=SECONDS` for each shot.
 
 ## Symptoms
 
@@ -42,6 +42,30 @@ For a finished or half-finished film, own or generated elsewhere. Watch first, t
 | Jerks at 48 or 60 fps | interpolation over held drawings | go back to 24 |
 | Words nobody understands | music in the same range | `measure`: clearness below 4 dB; lower the music there |
 | Garbage text | drawn by the picture model | remove it, write it with `gfx` |
+
+## Many picture errors at once
+
+Do not go through the film clip by clip. `watch pairs TAG` puts the key picture of every shot beside the frame 1.2 s later: what was planned, and what the motion made of it. Sort first, then repair only the shots concerned.
+
+| On the sheet | Usual cause | Remedy |
+|---|---|---|
+| Wrong already in the key picture | picture model | redraw the key picture, no seed of the motion repairs it |
+| Extra limbs or faces in empty space | the model fills what nobody described | calmer composition, static camera, second seed |
+| Double contours on moving edges | too few steps, or `minterpolate` | RIFE; the slow way under "Hands" for the shot that matters |
+| Mush in the dark | shadow detail lost in few steps | brighter key picture, darken it later with `grade` |
+| The same wrong thing with every seed | the words | change the prompt, not the seed |
+
+Experience from a series made with AniSora and Wan 2.2, not a measurement.
+
+## Which take is better
+
+1. Fresh eyes first: a subagent that did not work on the film gets only the sheets and the question what looks broken or generated. It names the worst fault, with shot and place.
+2. Repair that one.
+3. `watch blind v1 v2 s08` shows both takes as A and B in random order. Decide, write down why, and only then read `blind.json`. The new take stays only if it wins: later is not better.
+4. Two rounds, then deliver and say what is still weak.
+
+Five pictures of a shot show faults in the drawing, not flicker. The user can also draw on a frame (`cut x stills=DIR@120` writes it): what is not marked stays as it was. The method comes from
+[a guide by Anthropic](https://x.com/addyosmani/status/2135271682311168394), where it improved a 3D scene.
 
 ## Hands
 

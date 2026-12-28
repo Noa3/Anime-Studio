@@ -23,7 +23,9 @@ def sheet(out, cols, w, files):
     font = ImageFont.load_default(16)
     tiles = []
     for a in files:
-        im, name = load(a)
+        a, name = a if isinstance(a, tuple) else (a, None)                       # (file, label): another label than the file name
+        im, own = load(a)
+        name = name or own
         if im.mode == "RGBA":
             im = Image.alpha_composite(Image.new("RGBA", im.size, (110, 110, 118, 255)), im)
         im = im.convert("RGB")

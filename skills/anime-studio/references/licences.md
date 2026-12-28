@@ -29,7 +29,7 @@ ComfyUI GPL-3.0, HyperFrames Apache-2.0, FFmpeg GPL build, Rubber Band GPL-2.0 (
 | Model | No rights in | Read in |
 |---|---|---|
 | HunyuanVideo 1.5, and FramePack, which is built on HunyuanVideo | EU, UK, South Korea | [licence](https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5/blob/main/LICENSE), "Territory" |
-| MiniMax H3, and Diffutoon-2, which is built on it | EU, UK, South Korea, USA; elsewhere written permission above 20 million dollars yearly revenue | [licence](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE), "Excluded Territories" |
+| MiniMax H3, and Diffutoon-2, which is built on it | EU, UK, South Korea, USA. **The finished pictures may not be shown there either** (section V.4), so no worldwide upload without written permission from MiniMax, wherever the film was made. Elsewhere permission above 20 million dollars yearly revenue | [licence](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE), "Excluded Territories" |
 | LTX-2.5 | nowhere excluded, free below 10 million dollars yearly revenue, terms have to be accepted. Marks of origin in the result must not be removed | [licence page](https://ltx.io/model/license) |
 
 ## Free code, but the weights or the use are restricted

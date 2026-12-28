@@ -302,6 +302,51 @@ class CameraCommand(unittest.TestCase):
         self.assertNotIn("NOTE", self.go("s01", s01=dict(move=(40, 0))))
 
 
+class Watch(unittest.TestCase):
+    """The sheets that compare: a red first take, a blue second one, key pictures in green."""
+
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.dir = Path(t.name)
+        self.w = self.dir / "work/film"
+        (self.dir / "projects/film").mkdir(parents=True)
+        (self.dir / "projects/film/timeline.json").write_text(json.dumps(dict(fps=24, bpm=160, shots=[dict(id="s01", beats=4), dict(id="s02", beats=4)])))
+        (self.w / "key").mkdir(parents=True)
+        Image.new("RGB", (160, 90), (0, 200, 0)).save(self.w / "key/s01.png")
+        for tag, shot, n, c in (("v1", "s01", 30, (200, 0, 0)), ("v1", "s02", 5, (200, 0, 0)), ("v2", "s01", 9, (0, 0, 200))):
+            d = self.w / "raw" / tag / shot
+            d.mkdir(parents=True)
+            for f in range(n):
+                Image.new("RGB", (160, 90), c).save(d / f"f_{f:04d}.png")
+
+    def go(self, *args):
+        env = dict(os.environ, ANIME_STUDIO_HOME=str(self.dir), ANIME_PROJECT=str(self.dir / "projects/film"))
+        r = subprocess.run([sys.executable, "-B", str(STUDIO / "watch.py"), *args], capture_output=True, text=True, env=env)
+        return r.stdout + r.stderr
+
+    def colour(self, sheet, x, y):
+        return "RGB"[int(np.argmax(Image.open(self.w / "watch" / sheet).getpixel((x, y))))]
+
+    def test_pairs(self):
+        self.go("pairs", "v1")
+        self.assertEqual([self.colour("pairs_v1_1.jpg", 345 * k + 170, 120) for k in range(4)], list("GRRR"))      # s02 has no key picture and only 5 frames
+
+    def test_blind_solution_fits_the_sheet(self):
+        for _ in range(8):
+            said = self.go("blind", "v1", "v2")
+            self.assertNotIn("v1", said)                                         # nothing gives the answer away
+            solution = json.loads((self.w / "watch/blind.json").read_text())
+            self.assertEqual(list(solution), ["s01"])
+            for x, y in (("A", 100), ("B", 275)):
+                self.assertEqual(self.colour("blind_s01.jpg", 130, y), {"v1": "R", "v2": "B"}[solution["s01"][x]])
+
+    def test_wrong_tag_names_the_right_ones(self):
+        self.assertIn("Tags: v1 v2", self.go("pairs", "v9"))
+        self.assertIn("not s02", self.go("blind", "v1", "v2", "s02"))
+        self.assertIn("watch blind TAG1 TAG2", self.go("blind", "v1"))
+
+
 class Lips(unittest.TestCase):
     SR = 8000
 

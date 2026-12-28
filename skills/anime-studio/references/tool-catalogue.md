@@ -55,7 +55,7 @@ Verdict: **use** = part of the kit; **special** = only for the named case; **ski
 ## Second list: "a whole anime film crew in 20 free repos"
 
 Source: post by @renproton on X, 2026-12-26 (https://x.com/renproton/status/2136920814989754671). All 20 repositories exist, licences and code were read on 2026-12-27. The video again shows demos of the projects, the linked article is a
-general course on prompting. The three it wants installed first (LayerAnimate, DiffSynth-Studio, DepthFlow) are not needed here: the first makes small pictures and is no longer updated, the second is a
+general course on prompting; the guide behind it gave the [blind comparison](improve.md#which-take-is-better). The three it wants installed first (LayerAnimate, DiffSynth-Studio, DepthFlow) are not needed here: the first makes small pictures and is no longer updated, the second is a
 framework, of the third the kit now has its own version.
 
 | # | Repository | Licence | What it is | Verdict |
