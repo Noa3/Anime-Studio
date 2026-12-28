@@ -5,7 +5,7 @@ license: MIT
 compatibility: Linux, Windows 10 and 11, macOS 14 or newer on Apple chips. Drawing and animating with the local models needs an NVIDIA card. The craft pages need nothing.
 metadata:
   author: Noa3
-  version: "3.4.0"
+  version: "3.4.1"
   hermes:
     tags: [anime, video, comfyui, anisora, wan, qwen-image-edit, hyperframes, voicevox, ace-step, storyboard, live2d, iki]
     homepage: https://github.com/Noa3/Anime-Studio
@@ -46,7 +46,7 @@ sound, and how to repair an anime that does not work yet.
 | Camera move through a still, near passes far | Depth Anything 3 Mono Large, own renderer | `camera` |
 | 16 to 24 fps, 720p to 1080p | RIFE 4.26, Real-ESRGAN animevideov3 | `finish` |
 | Titles, HUD, lettering | HyperFrames (canvas to PNG with alpha) | `gfx` |
-| Voices | VOICEVOX (acted Japanese styles, credit line per voice) | `voices` |
+| Voices | VOICEVOX for Japanese (acted styles, credit line per voice), [other languages](references/voice-music-sound.md#voices-in-other-languages) from another tool | `voices` |
 | Music | ACE-Step 1.5 XL turbo | `musicgen`, `sound` |
 | Effects, mix, cut | own code in ROOT/tools/studio | `sound`, `cut` |
 | Shots from Blender, Manim, p5.js, own songs | ffmpeg | `clip`, `song` |
@@ -118,6 +118,7 @@ GPU commands (`key`, `move`, `musicgen`, `finish`, and `camera` for a minute or 
 - Two processes on one card: the second ran out of memory. The commands hold a lock per card; do not start `studio.py` or `upscale.py` around them.
 - Check the licence of the WEIGHTS, not of the repository. HunyuanVideo (therefore FramePack too) gives no rights in the EU, the UK and South Korea, MiniMax H3 also none in the USA.
   With H3 this holds for the finished film too: made in an allowed country, it still may not be shown in the others, so it is not for a worldwide channel without permission from MiniMax.
+- A Japanese engine reads English with a strong accent. The voice has to be native in the language of the line; let the user choose from samples first.
 - No voice of a real person, no imitation of an existing game, song or character.
 
 ## Verification
