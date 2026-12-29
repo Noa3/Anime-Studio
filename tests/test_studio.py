@@ -336,7 +336,7 @@ class Watch(unittest.TestCase):
     def test_blind_solution_fits_the_sheet(self):
         for _ in range(8):
             said = self.go("blind", "v1", "v2")
-            self.assertNotIn("v1", said)                                         # nothing gives the answer away
+            self.assertNotRegex(said, r"(?<![a-z0-9])v[12](?![a-z0-9])")          # nothing gives the answer away. Whole words: a temporary folder was once called tmpbbzlv1ak
             solution = json.loads((self.w / "watch/blind.json").read_text())
             self.assertEqual(list(solution), ["s01"])
             for x, y in (("A", 100), ("B", 275)):
