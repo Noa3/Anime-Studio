@@ -35,7 +35,7 @@ body, but nothing new comes into sight behind the cheek. Shots longer than about
    smooth clean skull and both ears visible. Paint the neck, the collar and the shoulders complete where the hair covered them. Keep the face, the pose, the clothes, the place and the size exactly the same."` It shows the real clothes behind the
    locks; without it `rig build` stretches the visible edge into the gap.
 3. **Same square out of all**: `rig crop ref/girl_sq.png work/NAME/key/bust.png x=372` and the same `x` for the talking and the bald picture.
-   For tight close-ups add `up=2` to both: visible lines then come from the enlarged picture. See-through still gets the small one.
+   For tight close-ups add `up=2` to all of them: visible lines then come from the enlarged picture. See-through still gets the small one.
 4. **Layers** with See-through (below). It paints what hair and lids hide, which is the part nobody can cut out of a finished picture.
 5. **Build**: `rig build girl ref/girl_sq.png LAYERS talk=ref/talk_sq.png bald=ref/bald_sq.png turn=28 nod=18 body=10`. `turn`, `nod` and `body` are the degrees of a real rotation at full deflection
    ([below](#head-that-turns-instead-of-sliding)); leave them out and the head slides as before. It writes `rig/girl.iki` and a sheet with nine turns, lids, smile and mouths on dark and light. Look at the sheet before anything
@@ -67,12 +67,12 @@ body, but nothing new comes into sight behind the cheek. Shots longer than about
 
 ## Head that turns instead of sliding
 
-`turn`, `nod` and `body` give Iki a plan: head and chest become round bodies and the layers are projected from them. Iki has had this since editor 0.57; `rig` uses it since 3.5.
+`turn`, `nod` and `body` give Iki a plan: head and chest become round bodies and the layers are projected from them. Iki has had all three since editor 0.53 (`@ikijs/mcp` 0.57); `rig` uses it since 3.5.
 
 - Start with `turn=28 nod=18 body=10`. `turn` goes from 0 to 45, `nod` to 30 and only together with `turn`, `body` to 15.
 - Compared on the three figures below, old and new from the same layers at `AngleX` -30 and 30: far eye and mouth get narrower, the nose moves ahead of the face, and the eyes of the man stay behind his glasses. The slide lost them there.
 - Weak spot: at full deflection a notch opened below the near ear of the woman with long hair, beside her earring. Stay within 20 as before; for more, look at `rig look NAME` and at the frames first.
-- The file grows by 45 to 70 % (610 to 889 KB, 910 to 1561 KB).
+- The file grows by about half to three quarters (610 to 889 KB, 910 to 1561 KB).
 - A rig built before keeps its slide. Build it again from the same layers to change that; the acting files stay as they are.
 
 ## Look at the sheet for

@@ -469,6 +469,21 @@ class Layers(unittest.TestCase):
                 rig.number("turn", bad, 45)
 
 
+class RigOptions(unittest.TestCase):
+    """Options of `rig build` that would otherwise be ignored without a word."""
+
+    def test_wrong_options_are_named(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "layers").mkdir()
+            for f in ("pic.png", "layers/face.png", "layers/eye_L.png", "layers/eye_R.png"):
+                Image.new("RGBA", (64, 64)).save(root / f)
+            for words, *options in (("does not know trun", "trun=28"), ("only together with turn", "nod=18"), ("0 to 45", "turn=90"), ("holds finished parts", "bald=missing.png")):
+                with self.subTest(words), mock.patch.multiple(rig, create=True, P=root, W=root), mock.patch.object(sys, "argv", ["rig", "build", "girl", str(root / "pic.png"), str(root / "layers"), *options]):
+                    with self.assertRaisesRegex(SystemExit, words):
+                        rig.main()
+
+
 class InPlace(unittest.TestCase):
     """An edit that should change a red square only, but leaves faint noise and a few specks everywhere."""
 
@@ -478,7 +493,7 @@ class InPlace(unittest.TestCase):
         a[50:120, 50:120] = (40, 80, 40)
         b = np.clip(a + rng.normal(0, 2, a.shape), 0, 255)
         b[200:260, 200:260] = (200, 30, 30)
-        b[350:354, 40:44] = 0                                                    # a speck
+        b[350:354, 40:44] -= 30                                                  # a speck as the model leaves them. A black one would stay, it could be a mole
         with tempfile.TemporaryDirectory() as d:
             p, q = Path(d) / "a.png", Path(d) / "b.png"
             Image.fromarray(a).save(p)
@@ -492,20 +507,49 @@ class InPlace(unittest.TestCase):
 
     def test_a_change_everywhere_stays_everywhere(self):
         a = np.full((100, 100, 3), 200, np.float32)
-        self.assertGreater(settle.changed(a, a * (0.8, 0.9, 1)).min(), 0.999)
+        self.assertGreater(settle.changed(a, a * (0.8, 0.9, 1))[0].min(), 0.999)
+
+    def test_small_things_that_can_be_seen_stay(self):
+        a = np.full((1664, 928, 3), 200, np.float32)
+        for name, (h, w, level) in dict(mole=(8, 8, 60), light=(6, 6, 255), line=(2, 60, 60), hair=(1, 200, 40)).items():
+            with self.subTest(name):
+                b = a.copy()
+                b[400:400 + h, 300:300 + w] = level
+                mask, kept, back = settle.changed(a, b)
+                self.assertEqual((kept, back), (1, 0))
+                self.assertGreater(mask[400:400 + h, 300:300 + w].min(), 0.9)
+        b = a.copy()
+        b[400:412, 300:312] -= 14                                                # as faint as the noise of the model
+        self.assertEqual(settle.changed(a, b)[1:], (0, 1))
+
+    def test_the_picture_of_the_model_stays_beside_it(self):
+        a = np.full((400, 400, 3), 200, np.uint8)
+        b = a.copy()
+        b[100:105, 100:105] -= 20
+        with tempfile.TemporaryDirectory() as d:
+            p, q = Path(d) / "a.png", Path(d) / "mole/1.png"
+            q.parent.mkdir()
+            Image.fromarray(a).save(p)
+            Image.fromarray(b).save(q)
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                settle.settle(p, q)
+            self.assertTrue((np.asarray(Image.open(q)) == a).all())
+            self.assertTrue((np.asarray(Image.open(q.with_name("1_raw.png"))) == b).all())
+        self.assertRegex(said.getvalue(), r"^KEEP mole/1\.png: 0 changed places stay, 1 faint ones put back.*pick mole=1_raw")
 
 
 class KeyJobs(unittest.TestCase):
     """The job file that `key` writes for each kind of picture."""
 
-    def jobs(self, key, size=(928, 1664), **more):
+    def jobs(self, key, size=(928, 1664), picture=None, **more):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             (root / "studio.env").write_text("STUDIO_PYTHON=x\n", encoding="utf-8")
             project = root / "projects/film"
             (project / "ref").mkdir(parents=True)
             (root / "work/film").mkdir(parents=True)
-            Image.new("RGB", size).save(project / "ref/girl.png")
+            (picture or Image.new("RGB", size)).save(project / "ref/girl.png", **more.get("save", {}))
             (project / "timeline.json").write_text(json.dumps(dict(title="t", fps=24, bpm=120, shots=[dict(id="s01", beats=4)], lines=[], hits={})), encoding="utf-8")
             (project / "shots.py").write_text(f"STY = 'STYLE'\nREF = {{'girl': 'ref/girl.png'}}\nKEY = {key!r}\nSIZE = {more.get('sizes', {})!r}\n", encoding="utf-8")
             env = dict(os.environ, ANIME_STUDIO_HOME=str(root), ANIME_PROJECT=str(project), PYTHONPATH=os.pathsep.join((str(STUDIO), str(project))))
@@ -526,6 +570,19 @@ class KeyJobs(unittest.TestCase):
                 r, _ = self.jobs({"bald": ("keep", ["girl"], "Remove the hair.")}, size=size)
                 self.assertNotEqual(r.returncode, 0)
                 self.assertIn(f"{size[0]}x{size[1]}", r.stdout + r.stderr)
+
+    def test_keep_refuses_what_it_would_spoil(self):
+        turned = Image.Exif()
+        turned[0x0112] = 6
+        keep = {"bald": ("keep", ["girl"], "Remove the hair.")}
+        for words, key, more in (("transparent", keep, dict(picture=Image.new("RGBA", (928, 1664), (9, 9, 9, 0)))), ("marked as turned", keep, dict(save=dict(exif=turned))),
+                                 ("needs one", {"bald": ("keep", [], "Remove the hair.")}, {}), ("divisible by 16", keep, dict(sizes={"bald": (930, 1001)})), ("name of a picture", keep, dict(sizes={"bold": (928, 928)}))):
+            with self.subTest(words):
+                r, j = self.jobs(key, **more)
+                self.assertIn(words, r.stderr)
+                self.assertNotIn("Traceback", r.stderr)
+                self.assertEqual((r.returncode, j), (1, {}))
+        self.assertEqual(self.jobs(keep, picture=Image.new("RGBA", (928, 1664), (9, 9, 9, 255)))[0].returncode, 0)      # an alpha channel without holes is fine
 
 
 if __name__ == "__main__":

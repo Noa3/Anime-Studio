@@ -33,6 +33,10 @@ def place(p):
     """Size of the picture that is changed in place."""
     with Image.open(p) as im:
         w, h = im.size
+        if im.getexif().get(0x0112, 1) != 1:
+            sys.exit(f"{p} is a photo that is only marked as turned. Save it upright as PNG first, otherwise the two pictures do not lie on each other")
+        if im.has_transparency_data and im.convert("RGBA").getextrema()[3][0] < 255:
+            sys.exit(f"{p} has transparent areas, kind keep would make them black. Put it on a plain background first")
     if w % 16 or h % 16 or w * h > 2_000_000:
         sys.exit(f"{p} is {w}x{h}. For kind keep both sides must be divisible by 16 and the picture at most 2 megapixels: crop or shrink it, enlarge the result")
     return dict(width=w, height=h)
@@ -50,7 +54,10 @@ def start(jobs, name):
 
 (W / "key").mkdir(exist_ok=True)
 if mode == "key":
-    jobs = []
+    jobs, sizes = [], getattr(shots, "SIZE", {})
+    for sid, size in sizes.items():
+        if sid not in shots.KEY or len(size) != 2 or any(v % 16 for v in size):
+            sys.exit(f"SIZE {sid}: {size}. It needs the name of a picture in KEY, and width and height divisible by 16")
     for sid, (kind, refs, prompt) in shots.KEY.items():
         if only and sid not in only:
             continue
@@ -58,10 +65,12 @@ if mode == "key":
             shutil.copyfile(ref(refs[0]), W / "key" / f"{sid}.png")
             continue
         for s in opt.get("seeds", "1").split(","):
-            w, h = getattr(shots, "SIZE", {}).get(sid, (1664, 928))
+            w, h = sizes.get(sid, (1664, 928))
             j = dict(label=f"{sid}_{s}", kind=kind, seed=int(s), width=w, height=h, out=str(W / "key" / sid / f"{s}.png"), prompt=f"{prompt} {shots.STY}")
             if kind in ("edit", "keep"):
                 j.update(refs=[ref(r) for r in refs], fast="full" not in opt, steps=30, cfg=3.0)
+            if kind == "keep" and not refs:
+                sys.exit(f"{sid}: kind keep changes a picture, so it needs one: (\"keep\", [\"girl\"], \"...\")")
             if kind == "keep":                                                   # without the style line: it would light and colour the whole picture anew
                 j.update(kind="edit", inplace=True, prompt=prompt, **place(j["refs"][0]))
             jobs.append(j)

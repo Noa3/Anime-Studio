@@ -30,7 +30,7 @@ def run(jobs, *args, gpu=None):
     with log.open("w", encoding="utf-8") as f:
         code = subprocess.run(scope() + [sys.executable, "-u", str(HERE / "studio.py"), str(jobs), *args], stdout=f, stderr=subprocess.STDOUT, env=env, cwd=ROOT).returncode
     t = log.read_text(encoding="utf-8", errors="replace").splitlines()
-    print("\n".join(l[:400] for l in t if l.startswith(("OK", "FAILED", "ALL DONE", "server"))) or "\n".join(t[-12:]), flush=True)
+    print("\n".join(l[:400] for l in t if l.startswith(("OK", "KEEP", "FAILED", "ALL DONE", "server"))) or "\n".join(t[-12:]), flush=True)
     if code:
         sys.exit(f"studio.py ended with {code}, see {log}")
 

@@ -15,7 +15,9 @@ The agent cannot listen. Measure, look at spectrograms, and tell the user what n
 
 - VOICEVOX speaks other languages only with an accent. Record the line, or make it with a speech tool that is native in this language, put it into `ref/` and set `L[3] = dict(wav="ref/line3.wav")`. Then `sound` treats it like every other line. Set `voice_language` in the timeline.
 - First one sample line per candidate voice. The user listens and chooses, then the whole dialogue.
-- For a film that gets published: [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) (Apache-2.0, runs locally, 10 languages) makes a voice from a description. Not tried here yet.
+- For a film that gets published: [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) (Apache-2.0, runs locally, 10 languages) makes a voice from a description. Tried in English: 8 samples of 12 s
+  in under two minutes, 4.3 GB of video memory. Use its Base model to clone the chosen sample for more takes, make 5 to 9 takes per line with an acting note each, and choose by transcript, pitch range and speaker likeness.
+  Write an invented name the way it is spoken, and check the transcript of the finished mix as well: a pop or sparkle on the first letter turned "hands" into "pans".
 - Only for drafts: `edge-tts` is free, but it uses the online service of the Edge browser, and we found no permission to publish its voices. ElevenLabs allows only [non-commercial use](https://elevenlabs.io/terms-of-use) without a paid plan. Both send the text to a server.
 
 ## Music: ACE-Step 1.5 XL turbo

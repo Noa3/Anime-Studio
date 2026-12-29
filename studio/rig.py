@@ -291,6 +291,8 @@ def build(name, picture, folder, talk=None, bald=None, plan=None):
     shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir(parents=True)
     if "face" in found and {"eye_L", "eye_R"} <= set(found):
+        if bald:
+            sys.exit(f"bald= fills the clothes behind the hair in layers of See-through. {folder} holds finished parts: draw them complete there")
         out = {k: clean(rgba(f, size)) for k, f in found.items()}
         if talk:
             out["mouth_open"] = open_mouth(rgba(there(talk), size), out["mouth"])
@@ -361,6 +363,8 @@ def main():
                                env=card_env(gpu))
         print("CROP", out, f"{size}x{size} from x={x}")
     elif a[0] == "build" and len(a) == 4:
+        if wrong := set(opt) - {"talk", "bald", "turn", "nod", "body"}:
+            sys.exit(f"rig build does not know {', '.join(sorted(wrong))}. Options: talk= bald= turn= nod= body=")
         plan = {k: {"angle": number(k, opt.get(k, 0), most)} for k, most in (("turn", 45), ("nod", 30), ("body", 15))}
         if plan["nod"]["angle"] and not plan["turn"]["angle"]:
             sys.exit("nod works only together with turn: turn=28 nod=18")
