@@ -483,6 +483,72 @@ class RigOptions(unittest.TestCase):
                     with self.assertRaisesRegex(SystemExit, words):
                         rig.main()
 
+    def test_the_angles_reach_the_rigger(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "layers").mkdir()
+            for f in ("pic.png", "layers/face.png", "layers/eye_L.png", "layers/eye_R.png"):
+                Image.new("RGBA", (64, 64), (9, 9, 9, 255)).save(root / f)
+            for options, angles in ((["turn=28", "nod=18", "body=10"], (28, 18, 10)), ([], (0, 0, 0))):
+                with self.subTest(options), mock.patch.multiple(rig, create=True, P=root, W=root, node=mock.DEFAULT, look=mock.DEFAULT) as fake, \
+                        mock.patch.object(sys, "argv", ["rig", "build", "girl", str(root / "pic.png"), str(root / "layers"), *options]):
+                    rig.main()
+                    script, _, out, plan = fake["node"].call_args.args
+                    self.assertEqual((script, out.name), ("rig_build.mjs", "girl.iki"))
+                    self.assertEqual(json.loads(plan), {k: {"angle": v} for k, v in zip(("turn", "nod", "body"), angles)})
+
+
+class EditJob(unittest.TestCase):
+    """What ComfyUI is told for an edit in place, and what happens to its picture. Nothing is computed."""
+
+    def setUp(self):
+        with mock.patch.dict(studio_env.ENV, STUDIO_PYTHON="x", STUDIO_GPU="cpu", STUDIO_COMFY="x"):
+            import studio
+        self.studio = studio
+
+    def graph(self, **more):
+        g = self.studio.graph(dict(label="x", kind="edit", prompt="p", refs=["a.png", "b.png"], width=928, height=1664, fast=True, **more), lambda p: p)
+        return g, lambda cls: [n["inputs"] for n in g.values() if n["class_type"] == cls]
+
+    def test_the_first_reference_keeps_its_size(self):
+        g, all_of = self.graph(inplace=True)
+        self.assertFalse(any("vae" in n for n in all_of("TextEncodeQwenImageEditPlus")))        # that input is what shrinks the reference
+        sources = [g[n["pixels"][0]] for n in all_of("VAEEncode")]
+        self.assertEqual([s["class_type"] for s in sources], ["LoadImage", "ImageScaleToTotalPixels"])
+        self.assertEqual(sources[0]["inputs"]["image"], "a.png")
+        self.assertEqual(len(all_of("ReferenceLatent")), 4)                                     # two references, for the prompt and for its opposite
+        self.assertEqual([(n["width"], n["height"]) for n in all_of("EmptySD3LatentImage")], [(928, 1664)])
+
+    def test_an_ordinary_edit_is_as_before(self):
+        _, all_of = self.graph()
+        self.assertTrue(all("vae" in n for n in all_of("TextEncodeQwenImageEditPlus")))
+        self.assertEqual(all_of("ReferenceLatent") + all_of("VAEEncode"), [])
+
+    def test_the_result_is_settled_only_in_place(self):
+        a = Image.new("RGB", (400, 400), (200, 200, 200))
+        b = a.copy()
+        b.paste((180, 180, 180), (100, 100, 105, 105))                                          # faint noise
+        for inplace in (True, False):
+            with self.subTest(inplace=inplace), tempfile.TemporaryDirectory() as d:
+                root = Path(d)
+                a.save(root / "a.png")
+                server = self.studio.Server(gpu="cpu")
+                server.dir, server.proc = root, types.SimpleNamespace(poll=lambda: None)
+
+                def call(path, data=None):
+                    if path == "prompt":
+                        (root / "output/mole_1").mkdir(parents=True)
+                        b.save(root / "output/mole_1/f_00001_.png")
+                        return {"prompt_id": "1"}
+                    return {"1": {"status": {"status_str": "success"}}}
+                (root / "input").mkdir()
+                with mock.patch.object(server, "call", call), contextlib.redirect_stdout(io.StringIO()) as said:
+                    server.run(dict(label="mole_1", kind="edit", prompt="p", refs=[str(root / "a.png")], out=str(root / "key/mole/1.png"), inplace=inplace))
+                c = np.asarray(Image.open(root / "key/mole/1.png"))
+                self.assertEqual(bool((c == np.asarray(a)).all()), inplace)
+                self.assertEqual((root / "key/mole/1_raw.png").is_file(), inplace)
+                self.assertEqual("KEEP" in said.getvalue(), inplace)
+
 
 class InPlace(unittest.TestCase):
     """An edit that should change a red square only, but leaves faint noise and a few specks everywhere."""
@@ -576,7 +642,8 @@ class KeyJobs(unittest.TestCase):
         turned[0x0112] = 6
         keep = {"bald": ("keep", ["girl"], "Remove the hair.")}
         for words, key, more in (("transparent", keep, dict(picture=Image.new("RGBA", (928, 1664), (9, 9, 9, 0)))), ("marked as turned", keep, dict(save=dict(exif=turned))),
-                                 ("needs one", {"bald": ("keep", [], "Remove the hair.")}, {}), ("divisible by 16", keep, dict(sizes={"bald": (930, 1001)})), ("name of a picture", keep, dict(sizes={"bold": (928, 928)}))):
+                                 ("needs one", {"bald": ("keep", [], "Remove the hair.")}, {}), ("16 or 32 bits", keep, dict(picture=Image.new("I;16", (928, 1664), 30000))),
+                                 ("one entry per picture", keep, dict(sizes=(1664, 928))), ("divisible by 16", keep, dict(sizes={"bald": 928})), ("divisible by 16", keep, dict(sizes={"bald": (0, -16)})), ("divisible by 16", keep, dict(sizes={"bald": (930, 1001)})), ("name of a picture", keep, dict(sizes={"bold": (928, 928)}))):
             with self.subTest(words):
                 r, j = self.jobs(key, **more)
                 self.assertIn(words, r.stderr)

@@ -28,7 +28,7 @@ An `edit` hands the model the reference shrunk to about one megapixel. When the 
     "flat": ("keep", ["key:bald"], "Remove all shading from the clothes: no folds, no shadows. Every piece of clothing gets one single flat color inside its dark outline. Keep the outlines."),
 
 - For a repair, another expression, the pair of `ENDS`, a picture without hair for the [rig](rigged-figures.md), a figure in layers. For a new pose or camera take `edit`.
-- **What counts as a change**: a place that covers 1/5000 of the picture, or one that can be seen clearly (more than 20 of 255 levels, smoothed). A mole, a blue iris and a hair-thin gap survive; a very light blush or a slight change of light
+- **What counts as a change**: a place that covers 1/5000 of the picture, or one that can be seen clearly (more than 20 of 255 levels, smoothed). A mole, a blue iris and a strong hair-thin line survive (1 pixel wide from about 105 levels of contrast, 2 pixels from 55); a very light blush or a slight change of light
   over a small area counts as noise and is put back. The line `KEEP` says how many places. The picture as the model drew it lies beside it: `pick bald=1_raw` takes that one.
 - The size comes from the first reference: both sides divisible by 16, at most 2 megapixels, upright, without transparency. The style sentence `STY` is left out, it would light the whole picture anew.
 - Measured on an RTX 5090: 76 to 98 s for the first picture with loading, then 8 to 10 s. Eleven edits of four pictures (two portraits, a full figure, a roof above a city at another time of day) stayed within 0.7 pixels. Without the second step faint noise added up, and after three edits in a row the empty background was full of specks. With it four in a row stayed clean.

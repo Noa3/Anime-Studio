@@ -35,6 +35,8 @@ def place(p):
         w, h = im.size
         if im.getexif().get(0x0112, 1) != 1:
             sys.exit(f"{p} is a photo that is only marked as turned. Save it upright as PNG first, otherwise the two pictures do not lie on each other")
+        if im.mode[0] in "IF":
+            sys.exit(f"{p} has 16 or 32 bits per channel. Save it with 8 bits first, otherwise it turns white")
         if im.has_transparency_data and im.convert("RGBA").getextrema()[3][0] < 255:
             sys.exit(f"{p} has transparent areas, kind keep would make them black. Put it on a plain background first")
     if w % 16 or h % 16 or w * h > 2_000_000:
@@ -55,8 +57,10 @@ def start(jobs, name):
 (W / "key").mkdir(exist_ok=True)
 if mode == "key":
     jobs, sizes = [], getattr(shots, "SIZE", {})
+    if not isinstance(sizes, dict):
+        sys.exit(f"SIZE = {sizes}: write SIZE = {{\"girl\": (928, 1664)}}, one entry per picture")
     for sid, size in sizes.items():
-        if sid not in shots.KEY or len(size) != 2 or any(v % 16 for v in size):
+        if sid not in shots.KEY or not isinstance(size, (tuple, list)) or len(size) != 2 or any(not isinstance(v, int) or v <= 0 or v % 16 for v in size):
             sys.exit(f"SIZE {sid}: {size}. It needs the name of a picture in KEY, and width and height divisible by 16")
     for sid, (kind, refs, prompt) in shots.KEY.items():
         if only and sid not in only:
