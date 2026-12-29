@@ -1,6 +1,7 @@
 """Job files from shots.py of the project, and the run on the GPU.
 
 anime PROJECT key  seeds=1,2,3 [only=s01,s02] [full=1]                 candidates -> W/key/<shot>/<seed>.png, contact sheet W/key/sheet_<shots>.jpg
+                   kind edit draws a new 1664x928 picture, kind keep changes only what the prompt names: same size, every other line at its place
 anime PROJECT pick s01=2 s02=1 ...                                      choice -> W/key/<shot>.png, remembered in picks.json
 anime PROJECT move tag=v1 [only=...] [seed=1] [size=1280x720] [score=]  motion -> W/raw/<tag>/<shot>/
 dry=1 only writes the job file.
@@ -11,6 +12,7 @@ import shutil
 import sys
 
 import shots
+from PIL import Image
 from run import run
 from studio_env import P, W, options
 
@@ -25,6 +27,15 @@ def ref(r):
     if not p.exists():
         sys.exit(f"reference {r} is missing: {p}")
     return str(p)
+
+
+def place(p):
+    """Size of the picture that is changed in place."""
+    with Image.open(p) as im:
+        w, h = im.size
+    if w % 16 or h % 16 or w * h > 2_000_000:
+        sys.exit(f"{p} is {w}x{h}. For kind keep both sides must be divisible by 16 and the picture at most 2 megapixels: crop or shrink it, enlarge the result")
+    return dict(width=w, height=h)
 
 
 def start(jobs, name):
@@ -47,9 +58,12 @@ if mode == "key":
             shutil.copyfile(ref(refs[0]), W / "key" / f"{sid}.png")
             continue
         for s in opt.get("seeds", "1").split(","):
-            j = dict(label=f"{sid}_{s}", kind=kind, seed=int(s), width=1664, height=928, out=str(W / "key" / sid / f"{s}.png"), prompt=f"{prompt} {shots.STY}")
-            if kind == "edit":
+            w, h = getattr(shots, "SIZE", {}).get(sid, (1664, 928))
+            j = dict(label=f"{sid}_{s}", kind=kind, seed=int(s), width=w, height=h, out=str(W / "key" / sid / f"{s}.png"), prompt=f"{prompt} {shots.STY}")
+            if kind in ("edit", "keep"):
                 j.update(refs=[ref(r) for r in refs], fast="full" not in opt, steps=30, cfg=3.0)
+            if kind == "keep":                                                   # without the style line: it would light and colour the whole picture anew
+                j.update(kind="edit", inplace=True, prompt=prompt, **place(j["refs"][0]))
             jobs.append(j)
     jobs.sort(key=lambda j: j["kind"])                                           # one model after the other
     failed = None

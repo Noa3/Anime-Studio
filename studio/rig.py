@@ -1,7 +1,9 @@
 """Shots from a rigged figure: one front view in layers, moved by rules instead of a video model. Lines stand still, the lips follow the voice, no graphics card needed.
 
 anime PROJECT rig crop OUT.png PICTURE [x=LEFT] [up=2]        square cut out of a wide key picture, for the layers and for the open mouth alike. up=2: twice as large, for close-ups
-anime PROJECT rig build NAME PICTURE LAYERS [talk=PICTURE2]   layers -> rig/NAME.iki and the sheet. talk: the same picture with an open mouth
+anime PROJECT rig build NAME PICTURE LAYERS [talk=PICTURE2] [bald=PICTURE3] [turn=28] [nod=18] [body=10]
+                                                              layers -> rig/NAME.iki and the sheet. talk: the same picture with an open mouth, bald: without hair, for the clothes behind it
+                                                              turn, nod, body: degrees of a real rotation at full deflection, 0 = head and chest only slide
 anime PROJECT rig look NAME                                   sheet: turns, lids, mouths -> W/rig/look_NAME.jpg
 anime PROJECT rig SHOT [SHOT ...]                             frames of the shots in rig/rig.json -> W/up/SHOT, ready for the cut
 
@@ -117,7 +119,7 @@ def hair(pic, parts, fig):
     return [(n, over([a, lock]) if n == "front hair" else behind if n == "back hair" else a) for n, a in parts]
 
 
-def roles(pic, parts, talk=None):
+def roles(pic, parts, talk=None, bald=None):
     """[(See-through name, layer)] from back to front -> {role of Iki: layer}. Visible pixels come from the picture itself, only hidden ones stay as the model painted them."""
     H, B = pic.shape[:2]
     parts = [(n, clean(a)) for n, a in parts if n in ROLE]
@@ -167,7 +169,12 @@ def roles(pic, parts, talk=None):
         hull = nd.binary_closing(np.pad(own, pad, mode="edge"), iterations=pad - 10)[pad:-pad, pad:-pad] & fig & (np.arange(H)[:, None] > top + 6)       # and what hair and chin hide of them
         at = nd.distance_transform_edt(~own, return_distances=False, return_indices=True)
         seam = fig & (cover < 0.5) & nd.binary_dilation(own, iterations=max(6, H // 120)) & ~own                                                # a hair's breadth that belongs to no layer
-        body = np.dstack([np.where(seam[..., None], pic[..., :3], pic[at[0], at[1], :3]), 255 * nd.gaussian_filter((own | hull | seam).astype(np.float32), 0.6)])
+        fill = pic[at[0], at[1], :3]
+        if bald is not None:                                                     # clothes that were painted without the hair, not the stretched edge of what is visible
+            none = np.zeros((H, B))
+            hull &= figure(bald, none, none, none > 0) | own
+            fill = np.where(own[..., None], fill, bald[..., :3])
+        body = np.dstack([np.where(seam[..., None], pic[..., :3], fill), 255 * nd.gaussian_filter((own | hull | seam).astype(np.float32), 0.6)])
         out["body"] = over([*group.get("neck", []), body])
     if talk is not None:
         out["mouth_open"] = open_mouth(talk, out["mouth"])
@@ -265,7 +272,17 @@ def look(name):
     print("LOOK at", p, "- neck and collar, hair roots, lash on the closed eye, lips. Then at single frames in", files[0].parent)
 
 
-def build(name, picture, folder, talk=None):
+def number(name, text, most):
+    try:
+        v = float(text)
+    except ValueError:
+        v = -1
+    if not 0 <= v <= most:
+        sys.exit(f"{name}={text}: a number of degrees from 0 to {most}")
+    return v
+
+
+def build(name, picture, folder, talk=None, bald=None, plan=None):
     pic = rgba(there(picture))
     size, found = (pic.shape[1], pic.shape[0]), {}
     for f in sorted(there(folder).glob("*.png")):
@@ -282,11 +299,11 @@ def build(name, picture, folder, talk=None):
         if not all(f.name[0].isdigit() for _, f in parts):
             parts.sort(key=lambda p: [*ROLE, p[0]].index(p[0]))                  # the folder of See-through itself has no numbers
         print("not moved on their own:", ", ".join(sorted({n for n, _ in parts} - set(ROLE))) or "nothing")
-        out = roles(pic, [(n, rgba(f, size)) for n, f in parts if n in ROLE], rgba(there(talk), size) if talk else None)
+        out = roles(pic, [(n, rgba(f, size)) for n, f in parts if n in ROLE], rgba(there(talk), size) if talk else None, rgba(there(bald), size) if bald else None)
     for r, a in out.items():
         save(a, tmp / f"{r}.png")
     (P / "rig").mkdir(exist_ok=True)
-    node("rig_build.mjs", tmp, P / "rig" / f"{name}.iki")
+    node("rig_build.mjs", tmp, P / "rig" / f"{name}.iki", json.dumps(plan or {}))
     look(name)
 
 
@@ -344,7 +361,10 @@ def main():
                                env=card_env(gpu))
         print("CROP", out, f"{size}x{size} from x={x}")
     elif a[0] == "build" and len(a) == 4:
-        build(*a[1:], opt.get("talk"))
+        plan = {k: {"angle": number(k, opt.get(k, 0), most)} for k, most in (("turn", 45), ("nod", 30), ("body", 15))}
+        if plan["nod"]["angle"] and not plan["turn"]["angle"]:
+            sys.exit("nod works only together with turn: turn=28 nod=18")
+        build(*a[1:], opt.get("talk"), opt.get("bald"), plan)
     elif a[0] == "look" and len(a) == 2:
         look(a[1])
     elif a[0] in ("crop", "build", "look"):

@@ -5,7 +5,7 @@ license: MIT
 compatibility: Linux, Windows 10 and 11, macOS 14 or newer on Apple chips. Drawing and animating with the local models needs an NVIDIA card. The craft pages need nothing.
 metadata:
   author: Noa3
-  version: "3.4.1"
+  version: "3.5.0"
   hermes:
     tags: [anime, video, comfyui, anisora, wan, qwen-image-edit, hyperframes, voicevox, ace-step, storyboard, live2d, iki]
     homepage: https://github.com/Noa3/Anime-Studio
@@ -30,7 +30,7 @@ sound, and how to repair an anime that does not work yet.
 - Anime sequence, opening, trailer, music video or gag clip with drawn characters, about 5 to 90 seconds.
 - An anime looks wrong, stiff, cheap or "like AI": [improve](references/improve.md), symptom by symptom.
 - Questions about storyboard, timing, compositing, lip flaps, hits, subtitles, flashes: [craft](references/craft.md), with sources.
-- A list of "AI anime" repositories should be judged: [tool catalogue](references/tool-catalogue.md). Two lists of 20 are checked there, most of it is not needed.
+- A list of "AI anime" repositories should be judged: [tool catalogue](references/tool-catalogue.md). Three lists of 20 are checked there, most of it is not needed.
 - A figure talks or listens in close-up, over several lines or as a loop: [rigged figures](references/rigged-figures.md), one picture in layers instead of the video model.
 - A still, a place or a photo should get a real camera move with depth: [camera](references/pictures-and-motion.md#camera-through-a-still).
 - Not for exact 3D acting of a rigged avatar.
@@ -41,6 +41,7 @@ sound, and how to repair an anime that does not work yet.
 |---|---|---|
 | New figure, background | Z-Image Turbo, 9 steps | `key` (kind still) |
 | Same figure in every scene | Qwen-Image-Edit 2511 + Lightning, 4 steps | `key` (kind edit) |
+| Change one thing, everything else stays at its pixel | the same model on the full size | `key` (kind [keep](references/pictures-and-motion.md#change-one-thing-and-keep-the-rest)) |
 | Motion | AniSora V3.2 (Wan 2.2 trained on anime), 8 steps, 1280x720 | `move` |
 | Dialogue, listener, loop from one front view | Iki rig over the layers of See-through (own installation) | `rig` |
 | Camera move through a still, near passes far | Depth Anything 3 Mono Large, own renderer | `camera` |
@@ -113,7 +114,7 @@ GPU commands (`key`, `move`, `musicgen`, `finish`, and `camera` for a minute or 
 - `SKIP`, `SPAN` and `HOLD` were made for footage of the video model. On a shot from `camera`, `rig` or `clip` a leftover `SKIP` cuts off the start and freezes the end. The commands print a NOTE.
 - `camera` without a `plate` smears beside the figure above about 60 pixels of travel. The picture without the figure is one edit of 8 s.
 - `minterpolate` of ffmpeg draws double, half transparent edges in fast anime. RIFE, on raw footage, shot by shot.
-- A rig is one drawing. Turns up to 20 degrees, no hands, and not three such shots in a row, otherwise the film looks like a game dialogue.
+- A rig is one drawing. Build it with `turn=28 nod=18 body=10`, otherwise the head only slides. Turns up to 20 degrees, no hands, and not three such shots in a row, otherwise the film looks like a game dialogue.
 - Never edit a shell script that is running or waiting: bash reads on at the old position. Stop it, change it, start it again.
 - Two processes on one card: the second ran out of memory. The commands hold a lock per card; do not start `studio.py` or `upscale.py` around them.
 - Check the licence of the WEIGHTS, not of the repository. HunyuanVideo (therefore FramePack too) gives no rights in the EU, the UK and South Korea, MiniMax H3 also none in the USA.

@@ -7,7 +7,7 @@ GIRL = f"The woman from image 1, {LOOK}: "                                      
 REF = {}                                                                         # name: path inside the project, for figures that exist already
 ENDS = {}                                                                        # "s01": ("s01a", "s01") moves from the first key picture to the second
 
-# id: (kind, refs, prompt). still = new picture, edit = with 1 to 3 references (name in REF or key:<id>), plate = finished picture of the project
+# id: (kind, refs, prompt). still = new picture, edit = with 1 to 3 references (name in REF or key:<id>), keep = change only what the prompt names, plate = finished picture of the project
 KEY = {
     "girl": ("still", [], f"Character design, {LOOK}, brown gloves, small leather mail bag. Standing, front view, from head to knees, clean face without marks, calm confident look, plain light grey background."),
     "s01": ("edit", ["key:girl"], GIRL + "She stands on the edge of a high roof at night, seen from behind and slightly from the side, her long red scarf blows in the wind. Below her a huge Japanese city with thousands of "
@@ -16,6 +16,8 @@ KEY = {
             "hair fly upward, night city far below, speed."),
     "s03": ("edit", ["key:girl"], GIRL + "Close-up portrait, she lands and looks up at the viewer with a proud grin, hair moves in the wind, blurred city lights, golden rim light. Her face is in the upper right half of the picture."),
 }
+
+SIZE = {}                                                                        # "girl": (928, 1664) for a tall still or edit; keep always takes the size of its first reference
 
 # id: (mode, frames 4n+1, motion score, what moves). smooth: 16 fps, brought to 24 fps, needs shot frames * 2 / 3 + 6. fast: runs 1:1 at 24 fps, needs shot frames + 6
 MOVE = {

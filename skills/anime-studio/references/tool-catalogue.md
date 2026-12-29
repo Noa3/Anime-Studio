@@ -1,6 +1,6 @@
 # Tool catalogue: the "20 free repos" lists
 
-Two lists went around. [The second one](#second-list-a-whole-anime-film-crew-in-20-free-repos) is further down. From it came the idea for `camera`, the comparison of RIFE with `minterpolate`, and two candidates: VACE and a LoRA for one figure.
+Three lists went around. [The second one](#second-list-a-whole-anime-film-crew-in-20-free-repos) and [the third one](#third-list-a-virtual-girlfriend-in-20-repos), about live avatars, are further down. From the second came the idea for `camera`, the comparison of RIFE with `minterpolate`, and two candidates: VACE and a LoRA for one figure.
 
 ## First list: "a whole anime studio in 20 free repos"
 
@@ -82,6 +82,27 @@ framework, of the third the kit now has its own version.
 | 20 | [Kiteretsu77/APISR](https://github.com/Kiteretsu77/APISR) | see [licences](licences.md) | repairs and enlarges old, damaged anime | **skip**: our pictures are clean, Real-ESRGAN is enough |
 
 Only `camera`, the interpolation test and the photo test were run here. Everything else in this table comes from the repositories.
+
+## Third list: "a virtual girlfriend in 20 repos"
+
+Source: post by @Jackmudr on X, 2026-12-28 (https://x.com/Jackmudr/status/2137560898793542011), in Chinese. It is about avatars that talk live, not about film. All 20 repositories exist; READMEs and licences were read on 2026-12-29. Nothing new had to be
+installed: the gain is the real head rotation of Iki, which `rig` did not use before. The article it quotes is a guide to Claude Code and holds nothing for anime.
+
+| # | Repository | Licence | Verdict |
+|---|---|---|---|
+| 1 | [zeikar/iki](https://github.com/zeikar/iki) | MIT | **use**, already in `rig`. Taken now: the rig plan with [turn, nod and body](rigged-figures.md#head-that-turns-instead-of-sliding) |
+| 2 | [shinshin86/mesh-avatar-studio](https://github.com/shinshin86/mesh-avatar-studio) | MIT, sample character excluded | **special**: talking avatar in the browser, moved by webcam and microphone. See the first list |
+| 3 | [shitagaki-lab/see-through](https://github.com/shitagaki-lab/see-through) | Apache-2.0 code, weights OpenRAIL++-M | **special**, already in `rig` |
+| 4 | [shinshin86/still2rig-psd](https://github.com/shinshin86/still2rig-psd) | MIT | **special**: figure to layered PSD with See-through or the image generation of Codex. v0.1 alpha; says itself that one picture gives no real closed eye or open mouth. Not tested |
+| 5 | [shinshin86/live2d-add-motion](https://github.com/shinshin86/live2d-add-motion-sample-web-ui) | MIT, Live2D samples under their own licence | **special**: new motions for an existing Live2D model as JSON, with a check. Not tested |
+| 6 to 9 | [mcp-for-blender](https://github.com/ahujasid/mcp-for-blender), [VRM add-on](https://github.com/saturday06/VRM-Addon-for-Blender), [lilToon](https://github.com/lilxyzw/lilToon), [UniVRM](https://github.com/vrm-c/UniVRM) | GPL-3.0; MIT or GPL-3.0; MIT; MIT | 3D: see `vrm-export` and `avatar-receivers` in the skill [blender-workshop](https://github.com/Noa3/Blender-Workshop) |
+| 10 | [met4citizen/TalkingHead](https://github.com/met4citizen/TalkingHead) | MIT | **skip** for film: 3D head in the browser with live lip sync |
+| 11, 12, 13 | [MediaPipe](https://github.com/google-ai-edge/mediapipe), [OpenSeeFace](https://github.com/emilianavt/OpenSeeFace), [XR Animator](https://github.com/ButzYung/SystemAnimatorOnline) | Apache-2.0; BSD-2; own terms | **skip**: webcam tracking. Never open a camera from an agent run |
+| 14, 15 | [VMagicMirror](https://github.com/malaybaku/VMagicMirror), [VTube Studio API](https://github.com/DenchiSoft/VTubeStudio) | MIT; MIT | **skip** for film: desktop avatars |
+| 16, 17 | [AIRI](https://github.com/moeru-ai/airi), [Persona Engine](https://github.com/elevenyellow/handcrafted-persona-engine) | MIT; no licence file | **skip** for film: chat companions |
+| 18 | [tegnike/aituber-kit](https://github.com/tegnike/aituber-kit) | own licence since 2.0, commercial use has to be paid for | **skip** for film; its Live2D sample may not be given to an AI at all, not even as a screenshot |
+| 19 | [w-okada/voice-changer](https://github.com/w-okada/voice-changer) | MIT, each voice its own terms | **skip**: no voice of a real person without permission |
+| 20 | [obsproject/obs-studio](https://github.com/obsproject/obs-studio) | GPL-2.0 | **skip** for film: records and streams the screen |
 
 ## Found later: figures from one drawing
 

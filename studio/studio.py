@@ -6,6 +6,7 @@ studio.py jobs.json [only=label,label] [port=N]        normally started by: anim
 jobs.json is a list. Common keys: label, kind, prompt, seed, out (folder, or file for a single result).
   still   text to picture, Z-Image Turbo.            width, height, steps=9
   edit    picture from 1 to 3 references, Qwen-Image-Edit 2511.   refs=[...], width, height, fast=true (4 steps with the Lightning LoRA) or steps=30 cfg=3
+          inplace=true: what the prompt does not name stays at its place to the pixel. Needs width and height of the first reference, both divisible by 16
   shot    start frame (and end frame) to video, AniSora V3.2 (anime) or model="wan" (needs the optional Wan models).   first, last, width, height, length=4n+1, steps=8
   smooth  RIFE frame interpolation of a folder.      src, times=3, keep=2 keeps every 2nd frame (16 fps * 3 / 2 = 24 fps)
   depth   how near everything is, white = near.      src, resolution=1008 (Depth Anything 3 Mono Large)
@@ -66,8 +67,15 @@ def graph(j, up):
             model = [n("LoraLoaderModelOnly", model=model, lora_name="Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors", strength_model=1.0), 0]
         model = [n("CFGNorm", model=[n("ModelSamplingAuraFlow", model=model, shift=3.1), 0], strength=1.0, pre_cfg=False), 0]
         refs = {f"image{k + 1}": image(p) for k, p in enumerate(j["refs"])}
-        cond = [[n("FluxKontextMultiReferenceLatentMethod", conditioning=[n("TextEncodeQwenImageEditPlus", clip=clip, vae=vae, prompt=t, **refs), 0],
-                   reference_latents_method="index_timestep_zero"), 0] for t in (j["prompt"], j.get("negative", " "))]
+        inplace = j.get("inplace")
+        cond = [[n("TextEncodeQwenImageEditPlus", clip=clip, prompt=t, **({} if inplace else {"vae": vae}), **refs), 0] for t in (j["prompt"], j.get("negative", " "))]
+        if inplace:                                                              # the node above shrinks a reference to about 1024 x 1024 pixels. A result of another size then moves and zooms
+            for k, im in enumerate(refs.values()):
+                if k:
+                    im = [n("ImageScaleToTotalPixels", image=im, upscale_method="area", megapixels=1.0, resolution_steps=16), 0]
+                lat = [n("VAEEncode", pixels=im, vae=vae), 0]
+                cond = [[n("ReferenceLatent", conditioning=c, latent=lat), 0] for c in cond]
+        cond = [[n("FluxKontextMultiReferenceLatentMethod", conditioning=c, reference_latents_method="index_timestep_zero"), 0] for c in cond]
         lat = [n("EmptySD3LatentImage", width=j.get("width", 1664), height=j.get("height", 928), batch_size=1), 0]
         s = [n("KSampler", model=model, positive=cond[0], negative=cond[1], latent_image=lat, seed=seed, steps=4 if fast else j.get("steps", 30), cfg=1.0 if fast else j.get("cfg", 3.0),
                sampler_name="euler", scheduler="simple", denoise=1.0), 0]
@@ -219,6 +227,9 @@ class Server:
         if out.suffix in (".png", ".flac"):
             out.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(files[0]), out)
+            if j.get("inplace"):
+                from settle import settle
+                settle(j["refs"][0], out)
             out.with_suffix(".json").write_text(json.dumps({**j, "seconds": sec}, indent=1, ensure_ascii=False))
         else:
             shutil.rmtree(out, ignore_errors=True)

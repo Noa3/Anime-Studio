@@ -28,6 +28,7 @@ import cutfx
 import flash
 import rig
 import run
+import settle
 import studio_env
 
 BLACK = "color=c=black:s=640x360:r=24"
@@ -449,6 +450,82 @@ class Layers(unittest.TestCase):
     def test_missing_part_is_named(self):
         with self.assertRaisesRegex(SystemExit, "mouth"):
             rig.roles(self.pic, [p for p in self.parts if p[0] != "mouth"])
+
+    def test_clothes_behind_the_hair_come_from_the_bald_picture(self):
+        lock, badge = self.box((235, 235, 245), 60, 100, 80, 190), self.box((20, 90, 200), 62, 140, 78, 160)
+        parts = [*self.parts[:5], ("front hair", np.maximum(self.parts[5][1], lock))]
+        pic = np.where(lock[..., 3:] > 0, lock, self.pic)
+        bald = np.where(badge[..., 3:] > 0, badge, self.pic)
+        self.assertEqual(rig.roles(pic, parts)["body"][150, 70, :3].tolist(), [180, 20, 30])              # guessed: the colour next to the lock
+        body = rig.roles(pic, parts, bald=bald)["body"]
+        self.assertEqual(body[150, 70].tolist(), [20, 90, 200, 255])                                     # known: a badge under the lock
+        self.assertEqual(body[160, 100].tolist(), [180, 20, 30, 255])
+        self.assertEqual(body[160, 20, 3], 0)
+
+    def test_degrees_are_checked(self):
+        self.assertEqual(rig.number("turn", "28", 45), 28)
+        for bad in ("90", "-3", "much", "nan"):
+            with self.subTest(bad=bad), self.assertRaisesRegex(SystemExit, "0 to 45"):
+                rig.number("turn", bad, 45)
+
+
+class InPlace(unittest.TestCase):
+    """An edit that should change a red square only, but leaves faint noise and a few specks everywhere."""
+
+    def test_only_the_change_stays(self):
+        rng = np.random.default_rng(1)
+        a = np.full((400, 400, 3), 200, np.uint8)
+        a[50:120, 50:120] = (40, 80, 40)
+        b = np.clip(a + rng.normal(0, 2, a.shape), 0, 255)
+        b[200:260, 200:260] = (200, 30, 30)
+        b[350:354, 40:44] = 0                                                    # a speck
+        with tempfile.TemporaryDirectory() as d:
+            p, q = Path(d) / "a.png", Path(d) / "b.png"
+            Image.fromarray(a).save(p)
+            Image.fromarray(np.uint8(b)).save(q)
+            settle.settle(p, q)
+            c = np.asarray(Image.open(q)).astype(int)
+        far = np.ones((400, 400), bool)
+        far[190:270, 190:270] = False
+        self.assertTrue((c[far] == a[far]).all())
+        self.assertLess(np.abs(c[205:255, 205:255] - (200, 30, 30)).max(), 2)
+
+    def test_a_change_everywhere_stays_everywhere(self):
+        a = np.full((100, 100, 3), 200, np.float32)
+        self.assertGreater(settle.changed(a, a * (0.8, 0.9, 1)).min(), 0.999)
+
+
+class KeyJobs(unittest.TestCase):
+    """The job file that `key` writes for each kind of picture."""
+
+    def jobs(self, key, size=(928, 1664), **more):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "studio.env").write_text("STUDIO_PYTHON=x\n", encoding="utf-8")
+            project = root / "projects/film"
+            (project / "ref").mkdir(parents=True)
+            (root / "work/film").mkdir(parents=True)
+            Image.new("RGB", size).save(project / "ref/girl.png")
+            (project / "timeline.json").write_text(json.dumps(dict(title="t", fps=24, bpm=120, shots=[dict(id="s01", beats=4)], lines=[], hits={})), encoding="utf-8")
+            (project / "shots.py").write_text(f"STY = 'STYLE'\nREF = {{'girl': 'ref/girl.png'}}\nKEY = {key!r}\nSIZE = {more.get('sizes', {})!r}\n", encoding="utf-8")
+            env = dict(os.environ, ANIME_STUDIO_HOME=str(root), ANIME_PROJECT=str(project), PYTHONPATH=os.pathsep.join((str(STUDIO), str(project))))
+            r = subprocess.run([sys.executable, "-X", "utf8", "-B", str(STUDIO / "jobs.py"), "key", "dry=1"], env=env, capture_output=True, text=True)
+            f = root / "work/film/jobs_key.json"
+            return r, {j["label"]: j for j in json.loads(f.read_text(encoding="utf-8"))} if f.is_file() else {}
+
+    def test_keep_takes_the_size_of_the_picture_and_no_style(self):
+        r, j = self.jobs({"bald": ("keep", ["girl"], "Remove the hair."), "new": ("edit", ["girl"], "She runs."), "tall": ("still", [], "A tower.")}, sizes={"tall": (928, 1664)})
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual((j["bald_1"]["kind"], j["bald_1"]["inplace"], j["bald_1"]["width"], j["bald_1"]["height"], j["bald_1"]["prompt"]), ("edit", True, 928, 1664, "Remove the hair."))
+        self.assertEqual((j["new_1"]["width"], j["new_1"]["height"], j["new_1"]["prompt"], "inplace" in j["new_1"]), (1664, 928, "She runs. STYLE", False))
+        self.assertEqual((j["tall_1"]["width"], j["tall_1"]["height"]), (928, 1664))
+
+    def test_keep_names_a_size_that_does_not_work(self):
+        for size in ((930, 1664), (1856, 1856)):
+            with self.subTest(size=size):
+                r, _ = self.jobs({"bald": ("keep", ["girl"], "Remove the hair.")}, size=size)
+                self.assertNotEqual(r.returncode, 0)
+                self.assertIn(f"{size[0]}x{size[1]}", r.stdout + r.stderr)
 
 
 if __name__ == "__main__":
